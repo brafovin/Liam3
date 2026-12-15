@@ -1,0 +1,9 @@
+{
+  "name": "liam3-mc-pvp",
+  "version": "1.0.0",
+  "description": "Minecraft-style 1v1 PvP game (voxel, multiplayer, ELO)",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": { "start": "node server/index.js", "test": "node server/selftest.js" },
+  "dependencies": { "three": "^0.180.0", "ws": "^8.18.0" }
+}
