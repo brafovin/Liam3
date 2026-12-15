@@ -1,5 +1,0 @@
-{
-  "buildCommand": "node tools/build-standalone.mjs",
-  "outputDirectory": "dist",
-  "installCommand": "npm install"
-}
