@@ -21,7 +21,8 @@ const profile = { name: LS('bd_name', ''), token: LS('bd_token', null) || Array.
 SS('bd_token', profile.token);
 setVolume(opts.vol);
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, powerPreference: 'high-performance' });
+const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' });
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 const net = LocalNet ? new LocalNet() : new Net();
 const app = { renderer, net, opts, profile, leaveMatch };

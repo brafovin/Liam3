@@ -4,7 +4,7 @@ import { ITEMS } from '/shared/items.js';
 import { BLOCKS, breakTime } from '/shared/blocks.js';
 import { buildMap } from '/shared/maps.js';
 import { tickPlayer, newPhys, raycast, rayAABB, playerBox, overlapsSolid, EYE, PW, PH } from '/shared/physics.js';
-import { WorldView, makeSky, PlayerModel, HandView, Particles, makeNametag, makeCrystal, makeArrow, makeSpriteIcon, makeOutline, makeCrack } from './render.js';
+import { WorldView, SUN_DIR, makeSky, PlayerModel, HandView, Particles, makeNametag, makeCrystal, makeArrow, makeSpriteIcon, makeOutline, makeCrack } from './render.js';
 import { skinTexture, itemIcon, hudIcon, faceTile, tileCanvases, armorIcon } from './textures.js';
 import { sfx } from './audio.js';
 
@@ -24,7 +24,10 @@ export class Game {
     const map = buildMap(info.map); this.world = map.world; this.voidY = map.voidY;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(this.opts.fov, 1, 0.05, 700);
     this.sky = makeSky(this.scene, this.voidY);
-    this.scene.add(new THREE.AmbientLight(0xffffff, 1.5)); const dl = new THREE.DirectionalLight(0xffffff, 1.4); dl.position.set(0.5, 1, 0.7); this.scene.add(dl);
+    this.scene.add(new THREE.AmbientLight(0xdfe9ff, 1.75)); this.scene.add(new THREE.HemisphereLight(0xaed0ff, 0x9a8a6a, 0.55));
+    const sun = this.sun = new THREE.DirectionalLight(0xfff1d6, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const sc = sun.shadow.camera; sc.left = sc.bottom = -36; sc.right = sc.top = 36; sc.near = 1; sc.far = 180; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
+    this.scene.add(sun, sun.target);
     this.view = new WorldView(this.scene); this.view.load(this.world);
     this.parts = new Particles(this.scene);
     this.outline = makeOutline(); this.crack = makeCrack(); this.scene.add(this.outline, this.crack);
@@ -475,8 +478,9 @@ export class Game {
     if (Math.abs(cam.fov - this.fov) > 0.01) { cam.fov = this.fov; cam.updateProjectionMatrix(); }
     // outline of targeted block
     if (this.mode.build && this.canAct) { const r = raycast(this.world, ex, ey, ez, dx, dy, dz, 5); if (r) { this.outline.visible = true; this.outline.position.set(r.x + 0.5, r.y + 0.5, r.z + 0.5); } else this.outline.visible = false; } else this.outline.visible = false;
+    this.sun.target.position.set(Math.round(px), Math.round(py), Math.round(pz)); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN_DIR, 80);
     this.parts.update(dt); this.sky.update(dt, cam.position);
-    this.renderer.setClearColor(0xc4dcff); this.renderer.autoClear = true; this.renderer.render(this.scene, cam);
+    this.renderer.setClearColor(0xb5d3fb); this.renderer.autoClear = true; this.renderer.render(this.scene, cam);
     if (this.camMode === 0 && this.me.hp > 0) { this.renderer.autoClear = false; this.hand.render(this.renderer); }
     // hud
     const cd = $('#cd i'); if (this.mode.cooldown) { cd.style.width = ((this.cdProg ?? 1) * 100) + '%'; cd.style.background = this.cdProg >= 1 ? '#ffffff' : '#aaaaaa'; }

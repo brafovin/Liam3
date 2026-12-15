@@ -8,15 +8,15 @@ export function hrand(x, y, s = 0) { let h = (x * 374761393 + y * 668265263 + s 
 const J = (c, a, r) => [clamp(c[0] + (r - 0.5) * a), clamp(c[1] + (r - 0.5) * a), clamp(c[2] + (r - 0.5) * a), 255];
 const wool = (c) => (x, y, r) => J(c, 14, r);
 const GEN = {
-  grass_top: (x, y, r) => J([92, 158, 56], 36, r),
+  grass_top: (x, y, r) => { const b = hrand(x >> 1, y >> 1, 4), bl = hrand(x, y, 6) < 0.18; return J([bl ? 118 : 84 + b * 22, bl ? 184 : 150 + b * 18, bl ? 64 : 50 + b * 8], 22, r); },
   dirt: (x, y, r) => (r < 0.07 ? J([96, 68, 46], 10, r) : J([134, 96, 67], 26, r)),
   grass_side: (x, y, r) => (y < 3 || (y < 5 && hrand(x, 7, 2) < 0.5) ? J([92, 158, 56], 36, r) : GEN.dirt(x, y, r)),
-  stone: (x, y, r) => (r < 0.1 ? J([98, 98, 98], 10, r) : J([127, 127, 127], 22, r)),
+  stone: (x, y, r) => { const b = hrand(x >> 2, y >> 2, 3); const crack = (x + y * 3) % 11 === 0 && hrand(x, y, 9) < 0.55; return crack ? J([92, 92, 92], 8, r) : r < 0.1 ? J([100, 100, 100], 10, r) : J([116 + b * 24, 116 + b * 24, 118 + b * 24], 18, r); },
   cobble: (x, y, r) => { const off = (Math.floor(y / 5) % 2) * 2, cx = Math.floor((x + off) / 5), cy = Math.floor(y / 5); const sh = hrand(cx, cy, 3); if ((x + off) % 5 === 0 || y % 5 === 0) return J([70, 70, 70], 10, r); return J([100 + sh * 50, 100 + sh * 50, 100 + sh * 50], 14, r); },
   planks: (x, y, r) => { const b = Math.floor(y / 4); if (y % 4 === 3) return J([110, 85, 46], 8, r); const e = b % 2 ? 4 : 11; if (x === e && y % 4 !== 3) return J([116, 90, 50], 8, r); return J([160 + hrand(b, 1) * 14, 128 + hrand(b, 1) * 10, 74], 14, r); },
   log_side: (x, y, r) => J([104 - hrand(x, 0, 5) * 26, 83 - hrand(x, 0, 5) * 20, 52 - hrand(x, 0, 5) * 12], 16, r),
   log_top: (x, y, r) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); if (d > 6.5) return J([104, 83, 52], 14, r); return Math.floor(d) % 2 ? J([172, 138, 86], 12, r) : J([150, 118, 70], 12, r); },
-  leaves: (x, y, r) => { const c = J([58, 128, 42], 44, hrand(x, y, 9)); if (hrand(x, y, 4) < 0.16) c[3] = 0; return c; },
+  leaves: (x, y, r) => { const cl = hrand(x >> 1, y >> 1, 12); const c = J([40 + cl * 36, 106 + cl * 40, 34 + cl * 10], 36, hrand(x, y, 9)); if (hrand(x, y, 4) < 0.16) c[3] = 0; return c; },
   sand: (x, y, r) => J([219, 207, 142], 16, r),
   obsidian: (x, y, r) => (r > 0.92 ? J([70, 34, 110], 20, r) : J([22, 16, 34], 12, r)),
   bedrock: (x, y, r) => { const b = hrand(x >> 1, y >> 1, 8); return J([48 + b * 50, 48 + b * 50, 48 + b * 50], 24, r); },

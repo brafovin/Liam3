@@ -4,7 +4,8 @@ import { ITEMS } from '/shared/items.js';
 import { buildAtlas, tileUV, faceTile, itemIcon, armorTexture, crackTextures, hrand } from './textures.js';
 
 export const atlas = buildAtlas();
-export const blockMat = new THREE.MeshBasicMaterial({ map: atlas.texture, vertexColors: true, alphaTest: 0.5 });
+export const blockMat = new THREE.MeshLambertMaterial({ map: atlas.texture, vertexColors: true, alphaTest: 0.5 });
+const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.5 });
 
 // ---------------- world chunks ----------------
 const FACES = [
@@ -37,7 +38,7 @@ export class WorldView {
     const w = this.world, key = cx + ',' + cy + ',' + cz;
     if (cx < 0 || cy < 0 || cz < 0 || cx * CS >= w.sx || cy * CS >= w.sy || cz * CS >= w.sz) return;
     const old = this.meshes.get(key); if (old) { this.group.remove(old); old.geometry.dispose(); this.meshes.delete(key); }
-    const pos = [], col = [], uv = [], idx = [];
+    const pos = [], col = [], uv = [], idx = [], nor = [];
     const x0 = cx * CS, y0 = cy * CS, z0 = cz * CS;
     const sol = (x, y, z) => { const i = w.get(x, y, z); return i !== 0 && !isTransparent(i) ? 1 : 0; };
     for (let y = y0; y < Math.min(y0 + CS, w.sy); y++) for (let z = z0; z < Math.min(z0 + CS, w.sz); z++) for (let x = x0; x < Math.min(x0 + CS, w.sx); x++) {
@@ -46,7 +47,7 @@ export class WorldView {
         const nb = w.get(x + F.n[0], y + F.n[1], z + F.n[2]);
         if (nb && (!isTransparent(nb) || nb === id)) continue;
         const [u0, v0, u1, v1] = tileUV(faceTile(id, F.f), atlas.rows);
-        const base = pos.length / 3, ao = [];
+        const base = pos.length / 3, ao = [], vv = 0.93 + 0.14 * hrand(x + z * 131, y, 3) + (id === 7 ? (hrand(x, z, y) - 0.5) * 0.22 : 0);
         const na = F.n[0] ? 0 : F.n[1] ? 1 : 2, a = (na + 1) % 3, b = (na + 2) % 3;
         F.v.forEach((v, i) => {
           pos.push(x + v[0], y + v[1], z + v[2]);
@@ -56,7 +57,7 @@ export class WorldView {
           p1[a] += da; p2[b] += db; p3[a] += da; p3[b] += db;
           const s1 = sol(...p1), s2 = sol(...p2), c = sol(...p3);
           const o = s1 && s2 ? 0 : 3 - (s1 + s2 + c); ao.push(o);
-          const k = F.s * AOF[o]; col.push(k, k, k);
+          const k = F.s * AOF[o] * vv; col.push(k, k, id === 7 ? k * 0.92 : k); nor.push(F.n[0], F.n[1], F.n[2]);
           uv.push(i === 0 || i === 3 ? u0 : u1, i < 2 ? v0 : v1);
         });
         if (ao[0] + ao[2] > ao[1] + ao[3]) idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
@@ -65,45 +66,76 @@ export class WorldView {
     }
     if (!idx.length) return;
     const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
     g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, blockMat); this.group.add(m); this.meshes.set(key, m);
+    const m = new THREE.Mesh(g, blockMat); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = depthMat; this.group.add(m); this.meshes.set(key, m);
   }
 }
 export function blockGeometry(id) {
-  const pos = [], col = [], uv = [], idx = [];
+  const pos = [], col = [], uv = [], idx = [], nor = [];
   for (const F of FACES) {
     const [u0, v0, u1, v1] = tileUV(faceTile(id, F.f), atlas.rows), base = pos.length / 3;
-    F.v.forEach((v, i) => { pos.push(v[0] - 0.5, v[1] - 0.5, v[2] - 0.5); col.push(F.s, F.s, F.s); uv.push(i === 0 || i === 3 ? u0 : u1, i < 2 ? v0 : v1); });
+    F.v.forEach((v, i) => { pos.push(v[0] - 0.5, v[1] - 0.5, v[2] - 0.5); nor.push(...F.n); col.push(F.s, F.s, F.s); uv.push(i === 0 || i === 3 ? u0 : u1, i < 2 ? v0 : v1); });
     idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
   }
   const g = new THREE.BufferGeometry();
-  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
   return g;
 }
 
 // ---------------- sky ----------------
+export const SUN_DIR = new THREE.Vector3(-0.43, 0.7, -0.53).normalize();
+function fbmTile(size, per, seed) {
+  const vn = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, sm = (t) => t * t * (3 - 2 * t); const h = (a, b) => hrand(((a % per) + per) % per, ((b % per) + per) % per, seed); const u = sm(fx), v = sm(fy); return h(xi, yi) * (1 - u) * (1 - v) + h(xi + 1, yi) * u * (1 - v) + h(xi, yi + 1) * (1 - u) * v + h(xi + 1, yi + 1) * u * v; };
+  return (x, y) => { let a = 0, amp = 0.5, f = 1, tot = 0; for (let o = 0; o < 4; o++) { a += amp * vn(x * per / size * f, y * per / size * f); tot += amp; amp *= 0.5; f *= 2; } return a / tot; };
+}
+function cloudTexture() {
+  const N = 256, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'), img = g.createImageData(N, N), f = fbmTile(N, 4, 11), f2 = fbmTile(N, 8, 23);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const d = f(x, y), a = Math.max(0, Math.min(1, (d - 0.47) / 0.2)), sh = 0.78 + 0.22 * f2(x + 12, y + 7), o = (y * N + x) * 4;
+    img.data[o] = 255 * sh; img.data[o + 1] = 255 * (sh * 0.5 + 0.5) * 0.99; img.data[o + 2] = 255; img.data[o + 3] = 235 * a;
+  }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; return t;
+}
+function puffTexture() {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const g = c.getContext('2d');
+  for (let i = 0; i < 9; i++) { const x = 40 + hrand(i, 1, 9) * 176, y = 56 + hrand(i, 2, 9) * 24, r = 26 + hrand(i, 3, 9) * 30; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(255,255,255,0.95)'); gr.addColorStop(0.6, 'rgba(250,252,255,0.6)'); gr.addColorStop(1, 'rgba(240,246,255,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); }
+  const gr = g.createLinearGradient(0, 40, 0, 110); gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(120,150,200,0.35)'); g.globalCompositeOperation = 'source-atop'; g.fillStyle = gr; g.fillRect(0, 0, 256, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
+export function glowTexture(rgb = '255,255,255') {
+  const c = document.createElement('canvas'); c.width = c.height = 128; const g = c.getContext('2d'), gr = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  gr.addColorStop(0, `rgba(${rgb},1)`); gr.addColorStop(0.25, `rgba(${rgb},0.45)`); gr.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gr; g.fillRect(0, 0, 128, 128);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+}
 export function makeSky(scene, voidY) {
-  const geo = new THREE.SphereGeometry(500, 24, 16), cols = [];
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) { const t = Math.max(0, Math.min(1, p.getY(i) / 300 + 0.15)); const c = new THREE.Color(0xc4dcff).lerp(new THREE.Color(0x4a86f0), Math.pow(t, 0.8)); cols.push(c.r, c.g, c.b); }
-  geo.setAttribute('color', new THREE.Float32BufferAttribute(cols, 3));
-  const sky = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, fog: false, depthWrite: false }));
-  sky.renderOrder = -10; scene.add(sky);
-  scene.fog = new THREE.Fog(0xc4dcff, 90, 260);
-  // sun
-  const sun = new THREE.Mesh(new THREE.PlaneGeometry(60, 60), new THREE.MeshBasicMaterial({ color: 0xfff6c0, fog: false })); sun.position.set(-200, 330, -250); sun.lookAt(0, 0, 0); scene.add(sun);
-  // cloud sea
-  const c = document.createElement('canvas'); c.width = c.height = 64; const g = c.getContext('2d');
-  for (let y = 0; y < 64; y += 4) for (let x = 0; x < 64; x += 4) { const v = hrand(x >> 2, y >> 2, 5) + 0.5 * hrand((x >> 3), (y >> 3), 6); if (v > 0.72) { g.fillStyle = 'rgba(255,255,255,0.92)'; g.fillRect(x, y, 4, 4); } }
-  const ct = new THREE.CanvasTexture(c); ct.wrapS = ct.wrapT = THREE.RepeatWrapping; ct.repeat.set(24, 24); ct.magFilter = ct.minFilter = THREE.NearestFilter;
-  const sea = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshBasicMaterial({ map: ct, transparent: true, depthWrite: false, fog: false })); sea.rotation.x = -Math.PI / 2; sea.position.y = voidY + 6; scene.add(sea);
-  const sea2 = new THREE.Mesh(new THREE.PlaneGeometry(1200, 1200), new THREE.MeshBasicMaterial({ color: 0xa8c8f4, fog: false })); sea2.rotation.x = -Math.PI / 2; sea2.position.y = voidY + 5.9; scene.add(sea2);
-  // drifting cloud boxes
-  const clouds = new THREE.Group(); const cm = new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9, fog: false });
-  for (let i = 0; i < 26; i++) { const w = 12 + hrand(i, 1, 1) * 24, d = 8 + hrand(i, 2, 1) * 14; const m = new THREE.Mesh(new THREE.BoxGeometry(w, 2, d), cm); m.position.set((hrand(i, 3, 1) - 0.5) * 400, 70 + hrand(i, 4, 1) * 50, (hrand(i, 5, 1) - 0.5) * 400); clouds.add(m); }
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, depthWrite: false, fog: false, uniforms: { sunDir: { value: SUN_DIR } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
+      void main(){
+        vec3 d = normalize(vDir); float h = d.y;
+        vec3 zen = vec3(0.07, 0.25, 0.80), mid = vec3(0.30, 0.55, 0.95), hor = vec3(0.70, 0.84, 1.0);
+        vec3 c = mix(hor, mid, smoothstep(0.0, 0.25, h)); c = mix(c, zen, smoothstep(0.2, 0.9, h));
+        if (h < 0.0) c = mix(hor, vec3(0.62, 0.78, 0.98), clamp(-h * 3.0, 0.0, 1.0));
+        float s = max(dot(d, sunDir), 0.0);
+        c += vec3(1.0, 0.78, 0.45) * pow(s, 8.0) * 0.18 + vec3(1.0, 0.85, 0.55) * pow(s, 64.0) * 0.4 + vec3(1.0, 0.95, 0.8) * pow(s, 700.0) * 1.2;
+        c += vec3(1.0) * smoothstep(0.9990, 0.9996, s) * 3.0;
+        gl_FragColor = vec4(c, 1.0);
+        #include <colorspace_fragment>
+      }`,
+  });
+  const sky = new THREE.Mesh(new THREE.SphereGeometry(500, 32, 20), mat); sky.renderOrder = -10; scene.add(sky);
+  scene.fog = new THREE.Fog(0xb5d3fb, 110, 300);
+  const ct = cloudTexture(); ct.repeat.set(6, 6);
+  const mkSea = (y, op, rep) => { const t = ct.clone(); t.needsUpdate = true; t.repeat.set(rep, rep); const m = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ map: t, transparent: true, opacity: op, depthWrite: false, fog: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; scene.add(m); return { m, t }; };
+  const haze = new THREE.Mesh(new THREE.PlaneGeometry(1400, 1400), new THREE.MeshBasicMaterial({ color: 0x9cc0f2, fog: false })); haze.rotation.x = -Math.PI / 2; haze.position.y = voidY + 4; scene.add(haze);
+  const seas = [mkSea(voidY + 6, 1, 5), mkSea(voidY + 9.5, 0.85, 8), mkSea(voidY + 13, 0.55, 3.5)];
+  const pt = puffTexture(), clouds = new THREE.Group();
+  for (let i = 0; i < 34; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, opacity: 0.92, fog: false, depthWrite: false })); const w = 60 + hrand(i, 1, 4) * 90; sp.scale.set(w, w * 0.5, 1); sp.position.set((hrand(i, 3, 1) - 0.5) * 700, 55 + hrand(i, 4, 1) * 70, (hrand(i, 5, 1) - 0.5) * 700); clouds.add(sp); }
   scene.add(clouds);
-  return { sky, sun, clouds, sea: ct, update(dt, camPos) { clouds.position.x += dt * 1.2; if (clouds.position.x > 200) clouds.position.x = -200; sky.position.copy(camPos); sea.position.x = camPos.x; sea.position.z = camPos.z; sea2.position.x = camPos.x; sea2.position.z = camPos.z; ct.offset.x += dt * 0.0006; } };
+  return { sky, clouds, update(dt, camPos) { clouds.position.x += dt * 1.5; if (clouds.position.x > 250) clouds.position.x = -250; sky.position.copy(camPos); seas.forEach((q, i) => { q.m.position.x = camPos.x; q.m.position.z = camPos.z; q.t.offset.x += dt * 0.0012 * (i + 1); q.t.offset.y += dt * 0.0004 * (i + 1); }); haze.position.x = camPos.x; haze.position.z = camPos.z; } };
 }
 
 // ---------------- item meshes (extruded pixels) ----------------
@@ -185,6 +217,7 @@ export class PlayerModel {
     this.lLeg = mk('lLeg', 0, 0, -6, -2, 12, 0);
     this.armorMat = null;
     if (armorMat) this.setArmor(armorMat);
+    this.root.traverse((o) => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = true; } });
     this.walk = 0; this.amp = 0; this.swing = 0; this.hurt = 0; this.held = null; this.heldMesh = null; this.sneakT = 0;
     this.itemPivot = new THREE.Group(); this.itemPivot.position.set(0, -11 * S, -1.5 * S); this.rArm.add(this.itemPivot);
   }
@@ -318,7 +351,7 @@ export function makeCrystal() {
   const outer = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), new THREE.MeshBasicMaterial({ color: 0xff7de8, transparent: true, opacity: 0.75 }));
   const inner = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.36, 0.36), new THREE.MeshBasicMaterial({ color: 0xffffff }));
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.9), new THREE.MeshBasicMaterial({ color: 0x2a2530 }));
-  base.position.y = -0.7; g.add(outer, inner, base); g.userData.spin = [outer, inner]; return g;
+  base.position.y = -0.7; const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('255,110,235'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(3.4, 3.4, 1); g.add(outer, inner, base, glow); g.userData.glow = glow; g.userData.spin = [outer, inner]; return g;
 }
 export function makeArrow() {
   const g = new THREE.Group();
