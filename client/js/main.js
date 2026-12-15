@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { MODES, MODE_LIST } from '/shared/modes.js';
 import { MAPS } from '/shared/maps.js';
 import { Net } from './net.js';
+const LocalNet = window.__LOCAL__ ? (await import('./local.js')).LocalNet : null;
 import { Game } from './game.js';
 import { initAudio, setVolume, sfx } from './audio.js';
 import { itemIcon, menuBackground, SKINS, paintSkin } from './textures.js';
@@ -22,7 +23,7 @@ setVolume(opts.vol);
 
 const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: false, powerPreference: 'high-performance' });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-const net = new Net();
+const net = LocalNet ? new LocalNet() : new Net();
 const app = { renderer, net, opts, profile, leaveMatch };
 let game = null, lobby = { players: [], q: {} }, me = null, selMode = 'classic', lbMode = 'all', room = null, queueing = false;
 
