@@ -112,7 +112,7 @@ export function extrudeGeometry(id) {
   if (extCache[id]) return extCache[id];
   const c = itemIcon(id); const g2 = c.getContext('2d'); const W = c.width; const data = g2.getImageData(0, 0, W, W).data;
   const solid = (x, y) => x >= 0 && y >= 0 && x < W && y < W && data[(y * W + x) * 4 + 3] > 20;
-  const pos = [], col = [], idx = [], u = 1 / W, t = u / 2;
+  const pos = [], col = [], idx = [], u = 1 / W, t = 1 / 32;
   const quad = (p, c, k) => { const b = pos.length / 3; for (const v of p) pos.push(v[0], v[1], v[2]); for (let i = 0; i < 4; i++) col.push(c[0] * k, c[1] * k, c[2] * k); idx.push(b, b + 1, b + 2, b, b + 2, b + 3); };
   for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     if (!solid(x, y)) continue; const o = (y * W + x) * 4; const c3 = [data[o] / 255, data[o + 1] / 255, data[o + 2] / 255];
@@ -266,7 +266,7 @@ export class HandView {
       if (st.draw) { px = 0.0; py = -0.2 - st.draw * 0.03; pz = -0.6 - st.draw * 0.05; rx = 0; ry = 0.1; }
     }
     h.position.set(px, py, pz); h.rotation.set(rx, ry, rz);
-    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.72); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else this.itemPivot.rotation.set(-0.1, 0.55, 0.18); }
+    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.6); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else this.itemPivot.rotation.set(-0.1, 0.55, 0.18); }
     if (st.hurt) this.mat.emissive.setRGB(0.5, 0, 0); else this.mat.emissive.setRGB(0, 0, 0);
   }
   render(renderer) { renderer.clearDepth(); renderer.render(this.scene, this.cam); }

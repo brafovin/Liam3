@@ -5,7 +5,7 @@ import { BLOCKS, breakTime } from '/shared/blocks.js';
 import { buildMap } from '/shared/maps.js';
 import { tickPlayer, newPhys, raycast, rayAABB, playerBox, overlapsSolid, EYE, PW, PH } from '/shared/physics.js';
 import { WorldView, makeSky, PlayerModel, HandView, Particles, makeNametag, makeCrystal, makeArrow, makeSpriteIcon, makeOutline, makeCrack } from './render.js';
-import { skinTexture, itemIcon, hudIcon, faceTile, tileCanvases } from './textures.js';
+import { skinTexture, itemIcon, hudIcon, faceTile, tileCanvases, armorIcon } from './textures.js';
 import { sfx } from './audio.js';
 
 const $ = (s) => document.querySelector(s);
@@ -84,14 +84,14 @@ export class Game {
       if (c === 'KeyE' && this.state !== 'over') { this.toggleInv(); return; }
       if (c === 'F3') { this.opts.debug = !this.opts.debug; $('#dbg').style.display = this.opts.debug ? 'block' : 'none'; }
       if (c === 'F5') { this.camMode = (this.camMode + 1) % 3; }
-      if (c.startsWith('Digit') && c[5] >= '1' && c[5] <= '9') this.setSlot(+c[5] - 1);
+      if (c.startsWith('Digit') && c[5] >= '1' && c[5] <= '9') { const n = +c[5] - 1; if (this.invOpen) { if (this.hoverSlot != null && !this.cursor) { const t = this.inv[this.hoverSlot]; this.inv[this.hoverSlot] = this.inv[n]; this.inv[n] = t; sfx.click(); this.refreshInv(); this.refreshHotbar(); } } else this.setSlot(n); }
       if (c === 'KeyW') { const n = performance.now(); if (n - this.lastW < 300) this.sprintLatch = true; this.lastW = n; }
     }
     if (c === 'KeyW' && !down) this.sprintLatch = false;
     this.keys[c] = down;
   }
   onMouseMove(e) {
-    if (!this.locked || this.invOpen) { if (this.invOpen) { const cu = $('#inv-cursor'); cu.style.left = e.clientX + 6 + 'px'; cu.style.top = e.clientY + 6 + 'px'; } return; }
+    if (!this.locked || this.invOpen) { if (this.invOpen) { const cu = $('#inv-cursor'), tp = $('#inv-tip'); cu.style.left = e.clientX - 15 + 'px'; cu.style.top = e.clientY - 15 + 'px'; tp.style.left = e.clientX + 14 + 'px'; tp.style.top = e.clientY - 28 + 'px'; } return; }
     const s = 0.0022 * this.opts.sens;
     this.yaw -= e.movementX * s; this.pitch -= e.movementY * s; this.pitch = Math.max(-1.553, Math.min(1.553, this.pitch));
   }
@@ -215,19 +215,52 @@ export class Game {
   }
   putCursorBack() { for (let i = 0; i < 36 && this.cursor; i++) if (!this.inv[i]) { this.inv[i] = this.cursor; this.cursor = null; } }
   refreshInv() {
-    const g = $('#inv-grid'), hb = $('#inv-hot'), ar = $('#inv-armor'); g.innerHTML = hb.innerHTML = ar.innerHTML = '';
-    const mk = (i, parent) => { const d = slotEl(this.inv[i]); d.onclick = () => this.slotClick(i); d.title = this.inv[i] ? ITEMS[this.inv[i].id].n : ''; parent.appendChild(d); };
-    for (let i = 9; i < 36; i++) mk(i, g); for (let i = 0; i < 9; i++) mk(i, hb);
-    const a = ARMORS[this.mode.armor]; for (let i = 0; i < 4; i++) { const d = document.createElement('div'); d.className = 'slot'; if (a.pts) d.appendChild(copyCanvas(hudIcon('armor', 'full'), 28)); d.title = a.mat ? 'Rüstung: ' + a.mat : ''; ar.appendChild(d); }
+    const root = $('#inv .invwin'); root.innerHTML = '';
+    const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; };
+    const a = ARMORS[this.mode.armor], pieces = ['helmet', 'chest', 'legs', 'boots'], names = ['Helm', 'Brustpanzer', 'Hose', 'Schuhe'];
+    const top = mk('div', 'invtop');
+    const armorCol = mk('div', 'invcol');
+    pieces.forEach((pc, i) => { const d = mk('div', 'slot'); if (a.mat) { const c = document.createElement('canvas'); c.width = c.height = 32; const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(armorIcon(pc, a.mat), 0, 0, 32, 32); d.appendChild(c); d.onmouseenter = (e) => this.tip(`${names[i]} (${a.mat})`, 'Rüstung des Modus'); d.onmouseleave = () => this.tip(null); } armorCol.appendChild(d); });
+    const prev = mk('canvas', 'preview'); prev.width = 150; prev.height = 176; this.drawPreview(prev, a);
+    const craft = mk('div', 'invcol'); craft.appendChild(mk('h4', '', 'Handwerk'));
+    const row = mk('div', 'craftrow'); const grid = mk('div', 'craft'); for (let i = 0; i < 4; i++) grid.appendChild(mk('div', 'slot')); row.appendChild(grid); row.appendChild(mk('span', 'arrowicon', '➜')); row.appendChild(mk('div', 'slot')); craft.appendChild(row);
+    top.append(armorCol, prev, craft); root.appendChild(top);
+    const slot = (i) => {
+      const d = slotEl(this.inv[i]); d.onclick = (e) => this.slotClick(i, e.shiftKey); d.oncontextmenu = (e) => { e.preventDefault(); this.slotRight(i); };
+      d.onmouseenter = () => { this.hoverSlot = i; const s = this.inv[i]; if (s) this.tip(ITEMS[s.id].n, this.itemInfo(s.id)); }; d.onmouseleave = () => { this.hoverSlot = null; this.tip(null); }; return d;
+    };
+    root.appendChild(mk('h4', '', 'Inventar')); const g1 = mk('div', 'invgrid'); for (let i = 9; i < 36; i++) g1.appendChild(slot(i)); root.appendChild(g1);
+    root.appendChild(mk('div', 'gap')); const g2 = mk('div', 'invgrid'); for (let i = 0; i < 9; i++) g2.appendChild(slot(i)); root.appendChild(g2);
     const cu = $('#inv-cursor'); cu.innerHTML = ''; if (this.cursor) { cu.appendChild(iconEl(this.cursor.id)); if (this.cursor.n > 1) { const n = document.createElement('span'); n.className = 'n'; n.textContent = this.cursor.n; cu.appendChild(n); } cu.style.display = 'block'; } else cu.style.display = 'none';
   }
-  slotClick(i) {
+  itemInfo(id) { const it = ITEMS[id]; if (it.t === 'weapon') return `Angriffsschaden ${this.mode.cooldown ? it.d19 : it.d18}`; if (it.t === 'food') return 'Stellt Hunger wieder her'; if (it.t === 'block') return 'Platzierbarer Block'; return ''; }
+  tip(name, sub) { const t = $('#inv-tip'); if (!name) { t.style.display = 'none'; return; } t.innerHTML = name + (sub ? `<small>${sub}</small>` : ''); t.style.display = 'block'; }
+  drawPreview(c, a) {
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = false; g.fillStyle = '#161616'; g.fillRect(0, 0, c.width, c.height);
+    const skin = this.selfModel.mat.map.image, S = 5, ox = 50, oy = 8;
+    const part = (sx, sy, sw, sh, dx, dy) => g.drawImage(skin, sx, sy, sw, sh, ox + dx * S, oy + dy * S, sw * S, sh * S);
+    part(8, 8, 8, 8, 4, 0); part(20, 20, 8, 12, 4, 8); part(44, 20, 4, 12, 0, 8); part(36, 52, 4, 12, 12, 8); part(4, 20, 4, 12, 4, 20); part(20, 52, 4, 12, 8, 20);
+    if (a.mat) { const col = { diamond: '74,237,213', iron: '220,220,225', leather: '160,100,60' }[a.mat]; g.fillStyle = `rgba(${col},0.78)`; const r = (x, y, w, h) => g.fillRect(ox + x * S, oy + y * S, w * S, h * S); r(4, 0, 8, 3); r(3, 8, 10, 12); r(-0.5, 8, 4.5, 4); r(12, 8, 4.5, 4); r(4, 20, 8, 8); r(4, 28, 8, 4); }
+  }
+  slotRight(i) {
     const s = this.inv[i], c = this.cursor;
-    if (!c) { this.cursor = s; this.inv[i] = null; }
+    if (!c && s) { const take = Math.ceil(s.n / 2); this.cursor = { id: s.id, n: take }; s.n -= take; if (s.n <= 0) this.inv[i] = null; }
+    else if (c && (!s || (s.id === c.id && s.n < ITEMS[s.id].stack))) { if (!s) this.inv[i] = { id: c.id, n: 1 }; else s.n++; c.n--; if (c.n <= 0) this.cursor = null; }
+    sfx.click(); this.refreshInv(); this.refreshHotbar();
+  }
+  slotClick(i, shift) {
+    const s = this.inv[i], c = this.cursor;
+    if (shift && s && !c) { // quick-move between hotbar and inventory
+      const range = i < 9 ? [9, 36] : [0, 9]; let n = s.n;
+      for (let j = range[0]; j < range[1] && n > 0; j++) { const t = this.inv[j]; if (t && t.id === s.id && t.n < ITEMS[s.id].stack) { const m = Math.min(n, ITEMS[s.id].stack - t.n); t.n += m; n -= m; } }
+      for (let j = range[0]; j < range[1] && n > 0; j++) if (!this.inv[j]) { this.inv[j] = { id: s.id, n }; n = 0; }
+      if (n <= 0) this.inv[i] = null; else s.n = n;
+    }
+    else if (!c) { this.cursor = s; this.inv[i] = null; }
     else if (!s) { this.inv[i] = c; this.cursor = null; }
     else if (s.id === c.id && ITEMS[s.id].stack > 1) { const m = Math.min(ITEMS[s.id].stack - s.n, c.n); s.n += m; c.n -= m; if (c.n <= 0) this.cursor = null; }
     else { this.inv[i] = c; this.cursor = s; }
-    sfx.click(); this.refreshInv(); this.refreshHotbar();
+    sfx.click(); this.tip(null); this.refreshInv(); this.refreshHotbar();
   }
 
   // ---------------------------------------------------------------- hud

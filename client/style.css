@@ -79,20 +79,32 @@ label { display: block; margin: 10px 0; } label input[type=range] { width: 100%;
 .row { position: absolute; display: flex; gap: 0; } .row canvas { width: 20px; height: 20px; margin-right: -2px; }
 #armor { left: 0; bottom: 22px; } #abs { left: 0; bottom: 42px; } #hearts { left: 0; bottom: 0; } #food { right: 0; bottom: 0; flex-direction: row-reverse; }
 #hearts.low canvas { animation: shake .15s infinite; } @keyframes shake { 50% { transform: translateY(1px); } }
-#hotbar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; background: rgba(0,0,0,.45); border: 3px solid #000; box-shadow: inset 0 0 0 2px #555; }
-.slot { width: 44px; height: 44px; border: 2px solid #555; background: rgba(60,60,60,.55); position: relative; display: flex; align-items: center; justify-content: center; }
+#hotbar { position: absolute; bottom: 8px; left: 50%; transform: translateX(-50%); display: flex; background: rgba(55,55,55,.55); border: 3px solid #1a1a1a; box-shadow: inset 0 0 0 2px #8b8b8b; }
+.slot { width: 44px; height: 44px; border: 2px solid rgba(20,20,20,.55); background: rgba(139,139,139,.28); position: relative; display: flex; align-items: center; justify-content: center; }
 .slot canvas { width: 32px; height: 32px; } .slot .n { position: absolute; right: 2px; bottom: 0; font-size: 14px; text-shadow: 2px 2px 0 #222; }
-#hotbar .slot.sel { border: 3px solid #fff; background: rgba(120,120,120,.5); box-shadow: 0 0 0 2px #000; z-index: 1; }
+#hotbar .slot.sel { border: 4px solid #fff; background: rgba(200,200,200,.25); box-shadow: 0 0 0 2px #000, inset 0 0 0 2px #000; z-index: 1; margin: -3px; width: 50px; height: 50px; }
 #tip { position: absolute; bottom: 130px; width: 100%; text-align: center; font-size: 16px; text-shadow: 2px 2px 0 #3f3f3f; opacity: 0; transition: opacity .4s; }
 #eff { position: absolute; top: 10px; right: 10px; font-size: 14px; text-align: right; color: #7cd8f0; text-shadow: 2px 2px 0 #223; }
 #dbg { position: absolute; top: 8px; left: 8px; font-size: 13px; background: rgba(0,0,0,.4); padding: 4px 8px; white-space: pre; display: none; }
 #totemfx { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: totem 1s forwards; } #totemfx canvas { width: 280px; height: 280px; }
 @keyframes totem { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 25% { transform: scale(1.1) rotate(5deg); opacity: 1; } 80% { transform: scale(1); opacity: 1; } 100% { transform: scale(1.4); opacity: 0; } }
 
-/* ---------- inventory ---------- */
-#inv .panel { pointer-events: auto; background: #c6c6c6; color: #333; border: 3px solid #000; box-shadow: inset 3px 3px 0 #fff, inset -3px -3px 0 #555; text-shadow: none; }
-#inv h3 { color: #333; text-shadow: none; } #inv-top { display: flex; gap: 18px; align-items: center; margin-bottom: 8px; } #inv-hint { font-size: 12px; font-weight: normal; max-width: 280px; }
-#inv-armor, #inv-grid, #inv-hot { display: grid; grid-template-columns: repeat(9, 44px); gap: 0; } #inv-armor { grid-template-columns: repeat(4, 44px); } #inv-hot { margin-top: 10px; }
-#inv .slot { background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; width: 44px; height: 44px; cursor: pointer; } #inv .slot:hover { background: #a8a8a8; } #inv .slot .n { color: #fff; }
-#inv-cursor { position: fixed; pointer-events: none; z-index: 60; display: none; } #inv-cursor canvas { width: 32px; height: 32px; } #inv-cursor .n { position: absolute; right: 0; bottom: 0; color: #fff; text-shadow: 2px 2px 0 #222; }
+/* ---------- inventory (Minecraft-style window) ---------- */
+.invwin { pointer-events: auto; background: #c6c6c6; color: #3f3f3f; border: 4px solid #000; box-shadow: inset 4px 4px 0 #fff, inset -4px -4px 0 #555; padding: 18px 16px 16px; text-shadow: none; font-weight: bold; }
+.invwin h4 { margin: 0 0 4px 2px; font-size: 14px; color: #404040; font-weight: bold; }
+.invtop { display: flex; gap: 10px; align-items: center; margin-bottom: 14px; }
+.invcol { display: flex; flex-direction: column; }
+.preview { width: 150px; height: 176px; background: #111; border: 2px solid; border-color: #373737 #fff #fff #373737; image-rendering: pixelated; }
+.craft { display: grid; grid-template-columns: repeat(2, 40px); gap: 0; }
+.craftrow { display: flex; align-items: center; gap: 10px; margin-left: 10px; }
+.arrowicon { font-size: 28px; color: #8b8b8b; }
+.invgrid { display: grid; grid-template-columns: repeat(9, 40px); gap: 0; }
+.invwin .slot { width: 40px; height: 40px; background: #8b8b8b; border: 2px solid; border-color: #373737 #fff #fff #373737; cursor: pointer; }
+.invwin .slot:hover { background: #b4b4b4; }
+.invwin .slot canvas { width: 30px; height: 30px; }
+.invwin .slot .n { color: #fff; text-shadow: 2px 2px 0 #3f3f3f; font-size: 13px; right: 1px; bottom: -1px; }
+.invwin .gap { height: 12px; }
+#inv-cursor { position: fixed; pointer-events: none; z-index: 60; display: none; width: 30px; height: 30px; } #inv-cursor canvas { width: 30px; height: 30px; } #inv-cursor .n { position: absolute; right: -2px; bottom: -4px; color: #fff; text-shadow: 2px 2px 0 #222; font-size: 13px; }
+#inv-tip { position: fixed; pointer-events: none; z-index: 61; display: none; background: rgba(16, 0, 16, .94); border: 2px solid #2a0a5a; box-shadow: inset 0 0 0 1px #50309a; color: #fff; padding: 3px 7px; font-size: 14px; white-space: nowrap; }
+#inv-tip small { display: block; color: #aaa; font-weight: normal; font-size: 12px; }
 @media (max-width: 900px) { #mode-grid { grid-template-columns: repeat(2, 1fr); } .logo span { font-size: 44px; } }

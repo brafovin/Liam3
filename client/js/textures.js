@@ -116,6 +116,90 @@ function potIcon(g, col, hi) {
   for (let y = 3; y <= 5; y++) { P(g, 7, y, '#a8a8b8'); P(g, 8, y, '#a8a8b8'); } P(g, 6, 5, '#a8a8b8'); P(g, 9, 5, '#a8a8b8');
   P(g, 7, 2, '#8b5a2b'); P(g, 8, 2, '#8b5a2b'); P(g, 7, 1, '#6a4a28'); P(g, 8, 1, '#6a4a28');
 }
+
+// ---------- detailed 32x32 weapon icons (rotated-axis shapes with shading) ----------
+const PAL = {
+  diamond: { hi: '#d9fff9', main: '#4aedd5', dark: '#1ba8a2', edge: '#0f6f7a', out: '#06222b' },
+  iron: { hi: '#ffffff', main: '#e0e0e0', dark: '#9d9da5', edge: '#6a6a72', out: '#1b1b20' },
+};
+function shape32(fn, out) {
+  const [c, g] = pxCanvas(32), m = new Array(1024).fill(null);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) m[y * 32 + x] = fn((x + (31 - y)) / Math.SQRT2, (x - (31 - y)) / Math.SQRT2, x, y);
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const v = m[y * 32 + x]; if (v) { P(g, x, y, v); continue; }
+    const nb = (dx, dy) => { const X = x + dx, Y = y + dy; return X >= 0 && Y >= 0 && X < 32 && Y < 32 && m[Y * 32 + X]; };
+    if (nb(1, 0) || nb(-1, 0) || nb(0, 1) || nb(0, -1) || nb(1, 1) || nb(-1, -1) || nb(1, -1) || nb(-1, 1)) P(g, x, y, out);
+  }
+  return c;
+}
+const handle = (a, ab) => (a >= 5 && a < 13 && ab < 1.7 ? (Math.floor(a) % 3 === 0 ? '#3d2511' : '#6e4726') : null);
+function bigSword(pal) {
+  return shape32((a, b) => {
+    const ab = Math.abs(b);
+    if (a >= 1.5 && a < 5 && ab < 2.6) return a < 2.6 ? '#8a6a14' : '#e6c34a';
+    const h = handle(a, ab); if (h) return h;
+    if (a >= 13 && a < 16 && ab < 7) return ab > 5.6 ? '#9c7d1a' : (a < 14.2 ? '#fbe27a' : '#d1aa2e');
+    if (a >= 16 && a < 44) { const hw = a > 38 ? 3.7 * (44 - a) / 6 : 3.7; if (ab < hw) return ab < 0.9 ? pal.hi : b < 0 ? pal.main : pal.dark; if (ab < hw + 0.7 && a < 38) return b < 0 ? pal.hi : pal.edge; }
+    return null;
+  }, pal.out);
+}
+function bigAxe(pal) {
+  return shape32((a, b) => {
+    const ab = Math.abs(b), bb = -b;
+    if (a >= 2 && a < 41 && ab < 1.6) return Math.floor(a) % 4 === 0 ? '#3d2511' : '#7a5230';
+    if (a >= 2 && a < 4.5 && ab < 2.3) return '#4a2f14';
+    if (a >= 26 && a < 41) { const t = (a - 33.5) / 7.5, H = 9 * Math.sqrt(Math.max(0, 1 - t * t)) + 1; if (bb > 1.1 && bb < H) return bb > H - 2 ? pal.hi : bb > H * 0.45 ? pal.main : pal.dark; if (bb >= H && bb < H + 0.8) return pal.edge; }
+    if (a >= 36 && a < 41.5 && b > 1 && b < 3) return pal.dark;
+    return null;
+  }, pal.out);
+}
+function bigBow() {
+  const [c, g] = pxCanvas(32), cx = -5, cy = 16, R = 21, pts = [];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+    const d = Math.hypot(x - cx, y - cy), ang = Math.atan2(y - cy, x - cx);
+    if (Math.abs(ang) < 1.0 && Math.abs(d - R) < 1.9 - Math.abs(ang) * 0.9) pts.push([x, y, d - R]);
+  }
+  for (const [x, y, k] of pts) P(g, x, y, k < -0.6 ? '#a8794a' : k > 0.6 ? '#4f3118' : '#7a5230');
+  for (let y = 13; y <= 19; y++) for (let x = 14; x <= 19; x++) if (pts.some(([px, py]) => px === x && py === y)) P(g, x, y, (y % 2) ? '#c9c2ae' : '#8a8472');
+  const top = pts.reduce((a, p) => (p[1] < a[1] ? p : a)), bot = pts.reduce((a, p) => (p[1] > a[1] ? p : a));
+  line(g, top[0], top[1], bot[0], bot[1], '#f0f0f0');
+  const o = pxCanvas(32); const og = o[1];
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) { const px = g.getImageData(x, y, 1, 1).data; if (px[3]) og.drawImage(c, x, y, 1, 1, x, y, 1, 1); }
+  // outline
+  const d = g.getImageData(0, 0, 32, 32).data, f = (x, y) => x >= 0 && y >= 0 && x < 32 && y < 32 && d[(y * 32 + x) * 4 + 3] > 0;
+  for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) if (!f(x, y) && (f(x + 1, y) || f(x - 1, y) || f(x, y + 1) || f(x, y - 1))) P(og, x, y, '#1e130a');
+  return o[0];
+}
+function bigArrow() {
+  return shape32((a, b) => {
+    const ab = Math.abs(b);
+    if (a >= 5 && a < 39 && ab < 0.95) return b < 0 ? '#b08850' : '#7a5a30';
+    if (a >= 38 && a < 45) { const hw = 3 * (45 - a) / 7; if (ab < hw) return b < 0 ? '#e6e6ea' : '#8e8e96'; }
+    if (a >= 3 && a < 12) { const w = 0.5 + (12 - a) * 0.45; if (ab < w && ab > 0.6) return (Math.floor(a) % 2) ? '#f2f2f2' : '#d8423c'; }
+    return null;
+  }, '#1b1208');
+}
+const BIG = { diamond_sword: () => bigSword(PAL.diamond), iron_sword: () => bigSword(PAL.iron), diamond_axe: () => bigAxe(PAL.diamond), bow: bigBow, arrow: bigArrow };
+
+// ---------- armor piece icons ----------
+const ARMOR_BM = {
+  helmet: ['................', '................', '....XXXXXXXX....', '...XXXXXXXXXX...', '...XXXXXXXXXX...', '...XXXXXXXXXX...', '...XXX....XXX...', '...XX......XX...', '...XX......XX...', '................'],
+  chest: ['................', '..XXXX....XXXX..', '.XXXXXX..XXXXXX.', '.XXXXXXXXXXXXXX.', '.XXXXXXXXXXXXXX.', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '................'],
+  legs: ['................', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '..XXXXXXXXXXXX..', '..XXXX....XXXX..', '..XXXX....XXXX..', '..XXXX....XXXX..', '..XXXX....XXXX..', '..XXXX....XXXX..', '................'],
+  boots: ['................', '................', '................', '...XXXX..XXXX...', '...XXXX..XXXX...', '...XXXX..XXXX...', '..XXXXX..XXXXX..', '..XXXXX..XXXXX..', '................'],
+};
+const ARMOR_COL = { diamond: ['#d9fff9', '#47ecd4', '#1ba8a2', '#06222b'], iron: ['#ffffff', '#d8d8d8', '#8f8f98', '#1b1b20'], leather: ['#d9a37a', '#a0643c', '#6b3f22', '#2a160a'] };
+export function armorIcon(piece, mat) {
+  const k = 'ar' + piece + mat; if (iconCache[k]) return iconCache[k];
+  const [c, g] = pxCanvas(16), bm = ARMOR_BM[piece], col = ARMOR_COL[mat] || ARMOR_COL.iron, oy = Math.floor((16 - bm.length) / 2);
+  const on = (x, y) => y >= 0 && y < bm.length && x >= 0 && x < 16 && bm[y][x] === 'X';
+  for (let y = -1; y <= bm.length; y++) for (let x = -1; x < 17; x++) {
+    if (on(x, y)) P(g, x, y + oy, (y + x) % 5 === 0 ? col[0] : !on(x, y + 1) || !on(x + 1, y) ? col[2] : col[1]);
+    else if (on(x - 1, y) || on(x + 1, y) || on(x, y - 1) || on(x, y + 1)) P(g, x, y + oy, col[3]);
+  }
+  return (iconCache[k] = c);
+}
+
 export function blockIcon(id, atlasRows) {
   const [c, g] = pxCanvas(32); g.imageSmoothingEnabled = false;
   const draw = (name, m, shade) => {
@@ -131,6 +215,7 @@ export function itemIcon(id) {
   if (iconCache[id]) return iconCache[id];
   const it = ITEMS[id]; let c;
   if (it && it.t === 'block') c = blockIcon(it.b);
+  else if (BIG[id]) c = BIG[id]();
   else { const [cv, g] = pxCanvas(16); (ICONS[id] || (() => {}))(g); c = cv; }
   iconCache[id] = c; return c;
 }
