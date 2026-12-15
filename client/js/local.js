@@ -4,7 +4,10 @@ import * as db from './db-local.js';
 import { Match } from '../../server/match.js';
 
 export class LocalNet {
-  constructor() { this.handlers = {}; this.open = true; this.user = null; this.conn = null; }
+  constructor() { this.handlers = {}; this.open = true; this.user = null; this.conn = null; this.ping = 0; this.state = 'open'; }
+  announce() { setTimeout(() => this.emit({ t: 'net', state: 'open', ping: 0, offline: true }), 0); }
+  close() {}
+  login(creds) { this.send({ t: 'hello', ...creds }); }
   on(t, fn) { this.handlers[t] = fn; }
   async connect() {}
   emit(m) { setTimeout(() => { const h = this.handlers[m.t]; if (h) h(m); if (this.handlers['*']) this.handlers['*'](m); }, 0); }

@@ -5,9 +5,9 @@ import fs from 'node:fs';
 
 const PORT = 3999;
 process.on('unhandledRejection', (e) => { console.error(e.message); srv.kill(); process.exit(1); });
-const srv = spawn('node', ['server/index.js'], { env: { ...process.env, PORT } , stdio: ['ignore', 'pipe', 'inherit'] });
+const srv = spawn('node', ['server/index.js'], { env: { ...process.env, PORT, AWAY_MS: '3000' } , stdio: ['ignore', 'pipe', 'inherit'] });
 const fail = (m) => { console.error('FAIL:', m); srv.kill(); process.exit(1); };
-setTimeout(() => fail('timeout'), 40000);
+setTimeout(() => fail('timeout'), 60000);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 function client(name) {
@@ -111,5 +111,23 @@ A.send({ t: 'quit' }); await A.wait('end');
   console.log('world bot moved', Math.hypot(o1.x - o0.x, o1.z - o0.z).toFixed(1), 'y', o1.y);
   if (!o1 || o1.y < 1 || o1.y > 79) fail('world bot position');
   A.send({ t: 'quit' }); await A.wait('end');
+}
+// ---- connection system: handshake, ping, takeover, reconnect/resume, grace expiry
+{
+  const hi = A.log.find((m) => m.t === 'hi'); if (!hi || hi.v !== 2) fail('handshake (hi) missing or wrong protocol');
+  A.send({ t: 'ping', ts: Date.now() }); const pong = await A.wait('pong'); if (typeof pong.st !== 'number') fail('pong'); console.log('handshake + ping ok');
+  const A2 = client(A.name); await A2.open; A2.send({ t: 'hello', name: A.name, token: 'x' }); await A2.wait('welcome'); await A.wait('kicked'); console.log('account takeover ok (old socket kicked)');
+  const BAD = client(A.name); await BAD.open; BAD.send({ t: 'hello', name: A.name, token: 'wrong' }); const be = await BAD.wait('err'); if (!be.fatal) fail('wrong token must be rejected'); console.log('wrong token rejected');
+  A2.send({ t: 'bot', mode: 'classic', level: 'easy' }); await A2.wait('match'); await A2.wait('go');
+  A2.ws.terminate(); await sleep(700); // connection drops mid-match
+  const A3 = client(A.name); await A3.open; A3.send({ t: 'hello', name: A.name, token: 'x' });
+  await A3.wait('welcome'); const rs = await A3.wait('resumed'); if (rs.round !== 1) fail('resume round'); console.log('resumed running match, hp', rs.hp);
+  const n0 = A3.log.filter((m) => m.t === 'o').length; await sleep(800);
+  if (A3.log.filter((m) => m.t === 'o').length <= n0) fail('match did not continue after resume'); console.log('match continues after resume');
+  A3.ws.terminate(); await sleep(3800); // grace (AWAY_MS=3000) expires: forfeit
+  const A4 = client(A.name); await A4.open; A4.send({ t: 'hello', name: A.name, token: 'x' }); await A4.wait('welcome'); await sleep(600);
+  if (A4.log.some((m) => m.t === 'resumed')) fail('must not resume after the grace period'); console.log('grace expiry ok (no resume)');
+  A4.send({ t: 'bot', mode: 'sumo', level: 'easy' }); await A4.wait('match'); console.log('lobby usable again after forfeit');
+  A4.send({ t: 'quit' }); await A4.wait('end');
 }
 console.log('ALL OK'); srv.kill(); process.exit(0);

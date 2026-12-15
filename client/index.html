@@ -55,6 +55,8 @@
   <button class="mcbtn" id="btn-qcancel">Abbrechen</button>
 </div></div>
 
+<div id="netstat" style="display:none"></div>
+<div id="netbanner"></div>
 <div id="menu">
   <section id="s-login" class="screen">
     <div class="logo"><span>BLOCK</span><span>DUELS</span><em id="splash">1v1 PvP!</em></div>
@@ -67,6 +69,8 @@
       <canvas id="skin-preview" width="64" height="64"></canvas>
       <div id="login-err" class="err"></div>
       <button class="mcbtn" id="btn-login">Verbinden</button>
+      <button class="mcbtn small hidden" id="btn-autocancel">Abbrechen (anderer Name)</button>
+      <button class="mcbtn small" id="btn-offline">Offline spielen (gegen Bots)</button>
     </div>
   </section>
 
@@ -79,6 +83,7 @@
         <button class="mcbtn big" id="btn-bot-main">Gegen Bot üben</button>
         <div class="split"><button class="mcbtn" data-go="s-lb">Rangliste</button><button class="mcbtn" id="btn-prof">Profil</button></div>
         <button class="mcbtn" data-go="s-opts">Optionen</button>
+        <button class="mcbtn small" id="btn-logout">Abmelden / Name ändern</button>
         <div id="who" class="dim"></div>
       </div>
       <div class="col side mcpanel">
@@ -137,6 +142,7 @@
       <label>Maus-Empfindlichkeit <b id="v-sens"></b><input id="opt-sens" type="range" min="20" max="300" step="5"></label>
       <label>Sichtfeld (FOV) <b id="v-fov"></b><input id="opt-fov" type="range" min="60" max="110" step="1"></label>
       <label>Lautstärke <b id="v-vol"></b><input id="opt-vol" type="range" min="0" max="100" step="5"></label>
+      <label>Server-Adresse (optional) <input id="opt-server" class="mcinput" placeholder="z. B. mein-server.onrender.com"><button class="mcbtn small" id="btn-server" type="button">Speichern &amp; neu laden</button></label>
       <label>Grafikqualität <select id="opt-quality" class="mcinput"><option value="auto">Automatisch</option><option value="high">Hoch (Schatten, volle Auflösung)</option><option value="low">Niedrig (schneller)</option></select></label>
       <label><input id="opt-fps" type="checkbox"> Debug-Info (FPS/Ping) anzeigen</label>
       <h3>Steuerung</h3>

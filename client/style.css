@@ -110,3 +110,11 @@ label { display: block; margin: 10px 0; } label input[type=range] { width: 100%;
 @media (max-width: 900px) { #mode-grid { grid-template-columns: repeat(2, 1fr); } .logo span { font-size: 44px; } }
 #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,20,.32) 100%); }
 #water-ov { display: none; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(30,90,170,.35), rgba(10,40,100,.6)); pointer-events: none; }
+
+#netstat { position: fixed; top: 8px; right: 10px; z-index: 60; padding: 3px 10px 3px 22px; font: 12px/1.6 monospace; color: #fff; background: rgba(0,0,0,.6); border: 1px solid #000; pointer-events: none; }
+#netstat::before { content: ''; position: absolute; left: 8px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: #55ff55; box-shadow: 0 0 6px currentColor; }
+#netstat.mid::before { background: #ffff55; } #netstat.bad::before { background: #ff5555; } #netstat.off::before { background: #55aaff; }
+#netstat.warn::before { background: #ffaa00; animation: nblink 1s infinite; } @keyframes nblink { 50% { opacity: .25; } }
+#netbanner { position: fixed; top: 44px; left: 50%; transform: translateX(-50%); z-index: 70; max-width: 92vw; padding: 8px 18px; font: 14px/1.4 monospace; color: #fff; background: rgba(0,0,0,.78); border: 2px solid #555; display: none; text-align: center; }
+#netbanner.show { display: block; } #netbanner.warn { border-color: #ffaa00; } #netbanner.ok { border-color: #55ff55; } #netbanner.bad { border-color: #ff5555; }
+.err[data-kind=info] { color: #cfe8ff; }

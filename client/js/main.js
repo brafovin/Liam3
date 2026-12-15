@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { MODES, MODE_LIST } from '/shared/modes.js';
 import { MAPS } from '/shared/maps.js';
-import { Net } from './net.js';
+import { NetHub, resolveServer } from './net.js';
 const LocalNet = window.__LOCAL__ ? (await import('./local.js')).LocalNet : null;
 import { Game } from './game.js';
 import { initAudio, setVolume, sfx } from './audio.js';
@@ -35,7 +35,7 @@ if (renderer) {
   renderer.shadowMap.enabled = !lowQuality; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(lowQuality ? 1 : Math.min(devicePixelRatio, 2));
 }
-const net = LocalNet ? new LocalNet() : new Net();
+const net = new NetHub(LocalNet);
 const app = { renderer, net, opts, profile, leaveMatch, lowQuality };
 let game = null, lobby = { players: [], q: {} }, me = null, selMode = 'classic', lbMode = 'all', room = null, queueing = false;
 
@@ -59,21 +59,80 @@ $('#skin-file').onchange = (e) => {
 };
 $('#in-name').value = profile.name;
 renderSkins();
+// ---------------------------------------------------------------- connection / login
+const server = { url: resolveServer(!!LocalNet) };
+let loginGen = 0, loginTimer = null, autoTimer = null, droppedAt = 0;
+const setErr = (t, kind = '') => { const e = $('#login-err'); e.textContent = t; e.dataset.kind = kind; };
+const busy = (on) => { const b = $('#btn-login'); b.disabled = on; b.textContent = on ? 'Verbinde …' : 'Verbinden'; };
+const REASONS = { timeout: 'Der Server antwortet nicht.', refused: 'Server nicht erreichbar.', proto: 'Neue Version verfügbar – bitte Seite neu laden (Strg+F5).' };
+async function connectBackend(gen) {
+  if (server.url) {
+    setErr('Suche Server …', 'info');
+    try { await net.useOnline(server.url, 5000); return gen === loginGen; } catch (e) {
+      if (gen !== loginGen) return false;
+      if (net.hasOffline) { setErr((REASONS[e.message] || 'Verbindung fehlgeschlagen.') + ' Starte Offline-Modus …', 'info'); net.useOffline(); return true; }
+      setErr((REASONS[e.message] || 'Verbindung fehlgeschlagen.') + ' Bitte erneut versuchen.'); return false;
+    }
+  }
+  if (net.hasOffline) { net.useOffline(); return true; }
+  setErr('Kein Server konfiguriert.'); return false;
+}
 async function login() {
-  initAudio();
+  initAudio(); clearTimeout(autoTimer); $('#btn-autocancel').classList.add('hidden');
   const name = $('#in-name').value.trim();
-  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { $('#login-err').textContent = 'Name: 3–16 Zeichen (A–Z, 0–9, _).'; return; }
-  profile.name = name; SS('bd_name', name); $('#login-err').textContent = 'Verbinde...'; $('#btn-login').disabled = true;
-  try { if (!net.open) await net.connect(); } catch { $('#login-err').textContent = 'Server nicht erreichbar.'; $('#btn-login').disabled = false; return; }
-  net.send({ t: 'hello', name, token: profile.token, skin: profile.skin, color: profile.color });
+  if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { setErr('Name: 3–16 Zeichen (A–Z, 0–9, _).'); return; }
+  profile.name = name; SS('bd_name', name);
+  const gen = ++loginGen; busy(true);
+  if (!(await connectBackend(gen))) { if (gen === loginGen) busy(false); return; }
+  setErr('Melde an …', 'info');
+  net.login({ name, token: profile.token, skin: profile.skin, color: profile.color });
+  clearTimeout(loginTimer);
+  loginTimer = setTimeout(() => { if (gen === loginGen && $('#btn-login').disabled) { setErr('Keine Antwort vom Server. Bitte erneut versuchen.'); busy(false); } }, 8000);
 }
 $('#btn-login').onclick = login;
 $('#in-name').onkeydown = (e) => { if (e.key === 'Enter') login(); };
+$('#btn-offline').style.display = LocalNet ? '' : 'none';
+$('#btn-offline').onclick = () => { // play offline right away (also cancels a pending connection attempt)
+  const name = $('#in-name').value.trim(); if (!/^[A-Za-z0-9_]{3,16}$/.test(name)) { setErr('Zuerst einen Namen eingeben (3–16 Zeichen).'); return; }
+  server.url = null; loginGen++; login();
+};
+$('#btn-logout').onclick = () => { SS('bd_auto', false); location.reload(); };
+$('#opt-server').value = LS('bd_server', '') || '';
+$('#btn-server').onclick = () => { SS('bd_server', $('#opt-server').value.trim()); location.reload(); };
+
+// status badge + banners
+const ns = $('#netstat'), nb = $('#netbanner');
+function banner(text, kind = 'warn', ms = 0) { nb.textContent = text; nb.className = 'show ' + kind; clearTimeout(banner._t); if (ms) banner._t = setTimeout(() => (nb.className = ''), ms); }
+const bannerOff = () => { clearTimeout(banner._t); nb.className = ''; };
+net.onStatus((s) => {
+  let cls = 'ok', txt = '';
+  if (s.mode === 'offline') { cls = 'off'; txt = 'Offline-Modus'; }
+  else if (s.state === 'open') { cls = !s.ping ? 'mid' : s.ping < 90 ? 'ok' : s.ping < 220 ? 'mid' : 'bad'; txt = `Online · ${s.ping ? s.ping + ' ms' : '…'}`; }
+  else if (s.state === 'connecting') { cls = 'mid'; txt = 'Verbinde …'; }
+  else if (s.state === 'reconnecting') { cls = 'warn'; txt = `Verbinde neu … (${s.attempt})`; }
+  else if (s.state === 'failed' || s.state === 'closed') { cls = 'bad'; txt = 'Getrennt'; }
+  else if (s.state === 'kicked') { cls = 'bad'; txt = 'Abgemeldet'; }
+  else { ns.style.display = 'none'; return; }
+  ns.style.display = 'block'; ns.className = cls; ns.textContent = txt;
+  if (s.mode !== 'online' || !me) return;
+  if (s.state === 'reconnecting') { if (!droppedAt) droppedAt = Date.now(); banner(`⚠ Verbindung unterbrochen – verbinde neu (Versuch ${s.attempt}) …`, 'warn'); }
+  else if (s.state === 'open' && s.restored) { droppedAt = 0; banner('✔ Verbindung wiederhergestellt', 'ok', 2500); }
+  else if (s.state === 'failed') { banner(s.reason === 'proto' ? REASONS.proto : '✖ Verbindung verloren. Seite neu laden zum Wiederverbinden.', 'bad'); }
+});
+setInterval(() => { // a dropped connection can't be saved forever: the server forfeits after its grace period
+  if (droppedAt && game && Date.now() - droppedAt > 26000) { droppedAt = 0; toast('Match wegen Verbindungsabbruch beendet.', 4000); leaveMatch(); }
+}, 1000);
 
 // ---------------------------------------------------------------- network handlers
-net.on('err', (m) => { if (m.fatal) { $('#login-err').textContent = m.msg; $('#btn-login').disabled = false; } else { toast(m.msg); $('#room-err').textContent = m.msg; } });
-net.on('close', () => { toast('Verbindung zum Server verloren – lade neu...', 4000); setTimeout(() => location.reload(), 3000); });
-net.on('welcome', (m) => { me = m.profile; $('#login-err').textContent = ''; $('#btn-login').disabled = false; renderWho(); show('s-main'); });
+net.on('err', (m) => { if (m.fatal) { clearTimeout(loginTimer); setErr(m.msg); busy(false); } else { toast(m.msg); $('#room-err').textContent = m.msg; } });
+net.on('kicked', (m) => { clearTimeout(loginTimer); if (game) { game.stop(); game = null; } me = null; bannerOff(); busy(false); setErr(m.msg || 'Abgemeldet.'); show('s-login'); });
+net.on('opp_away', (m) => banner(`⏸ Gegner hat die Verbindung verloren – warte bis zu ${m.s} s …`, 'warn'));
+net.on('opp_back', () => banner('▶ Gegner ist zurück', 'ok', 2000));
+net.on('welcome', (m) => {
+  clearTimeout(loginTimer); me = m.profile; setErr(''); busy(false); renderWho(); SS('bd_auto', true);
+  if (game && game.running) return; // reconnected during a match: the match continues, no menu
+  $('#queue').classList.add('hidden'); queueing = false; room = null; show('s-main');
+});
 net.on('lobby', (m) => { lobby = m; renderOnline(); if (!$('#s-modes').classList.contains('hidden')) renderModeDetail(); });
 net.on('chat', (m) => { const l = $('#chat-log'), d = document.createElement('div'); d.innerHTML = `<b></b> `; d.querySelector('b').textContent = m.from + ':'; d.appendChild(document.createTextNode(' ' + m.text)); l.appendChild(d); l.scrollTop = l.scrollHeight; while (l.children.length > 60) l.firstChild.remove(); });
 net.on('queue', (m) => {
@@ -174,3 +233,10 @@ window.__app = app;
 
 if (!renderer) $('#login-err').textContent = 'Hinweis: WebGL fehlt in diesem Browser. Menüs gehen, Spielen braucht 3D-Grafik (Hardwarebeschleunigung aktivieren).';
 window.__ready = true;
+
+// automatic sign-in for returning players (can be cancelled)
+if (/^[A-Za-z0-9_]{3,16}$/.test(profile.name) && LS('bd_auto', true) && !new URLSearchParams(location.search).has('noauto')) {
+  $('#btn-autocancel').classList.remove('hidden'); setErr(`Automatische Anmeldung als ${profile.name} …`, 'info');
+  autoTimer = setTimeout(login, 700);
+  $('#btn-autocancel').onclick = () => { clearTimeout(autoTimer); $('#btn-autocancel').classList.add('hidden'); setErr(''); };
+}

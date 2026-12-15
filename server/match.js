@@ -11,6 +11,7 @@ const BOT_LEVELS = {
   hard: { turn: 0.7, cd: [5, 9], miss: 0.12, name: 'Bot (schwer)', elo: 1300 },
 };
 const rnd = Math.random;
+export const AWAY_MS = (typeof process !== 'undefined' && process.env && +process.env.AWAY_MS) || 20000; // how long a dropped player may come back before forfeiting
 let matchSeq = 1;
 
 export class Match {
@@ -67,6 +68,14 @@ export class Match {
   // ---------- main loop ----------
   step() {
     if (this.over) return;
+    // a player whose connection dropped gets AWAY_MS to return; the match is frozen meanwhile
+    const absent = this.parts.filter((p) => p.away);
+    if (absent.length) {
+      for (const p of absent) if (Date.now() - p.awayAt > AWAY_MS) return this.forfeit(p);
+      if (!this.paused) { this.paused = true; for (const mp of this.parts) if (!mp.away) this.send(mp, { t: 'opp_away', s: Math.round(AWAY_MS / 1000) }); }
+      return;
+    }
+    this.paused = false;
     this.tick++;
     if (this.state === 'countdown') { if (--this.timer <= 0) { this.state = 'live'; this.all({ t: 'go' }); } }
     else if (this.state === 'between') { if (--this.timer <= 0) this.startRound(); }
@@ -94,6 +103,7 @@ export class Match {
 
   // ---------- client messages ----------
   onMsg(mp, m) {
+    if (this.paused && m.t !== 'quit') return;
     switch (m.t) {
       case 'pos': return this.onPos(mp, m);
       case 'sw': this.send(this.other(mp), { t: 'sw' }); break;
@@ -221,6 +231,17 @@ export class Match {
       if (mp.conn) { mp.conn.match = null; mp.conn.mp = null; mp.conn.state = 'lobby'; }
     });
     this.hub.matchEnded(this);
+  }
+  detach(conn) { // connection dropped: keep the seat, freeze the match, allow a reconnect
+    const mp = conn.mp; if (!mp || this.over) return false;
+    mp.conn = null; mp.away = true; mp.awayAt = Date.now(); conn.match = null; conn.mp = null; return true;
+  }
+  reattach(conn, mp) {
+    if (this.over || !mp.away) return false;
+    mp.away = false; mp.conn = conn; conn.match = this; conn.mp = mp; conn.state = 'match';
+    this.send(mp, { t: 'resumed', hp: mp.hp, abs: mp.abs, round: this.round, scores: this.scores, state: this.state });
+    const o = this.other(mp); if (o && !o.away) this.send(o, { t: 'opp_back' });
+    return true;
   }
   dispose(conn) { // connection dropped
     const mp = conn.mp; if (mp && !this.over) { mp.conn = null; this.endMatch(1 - mp.idx, 'forfeit'); }

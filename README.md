@@ -63,3 +63,14 @@ Hinweis: Bewegung und Inventar sind client-seitig vertraut (Spaß-Projekt, kein 
 - **Welt**: Jedes Match läuft auf einer neuen, zufällig generierten Insel (Seed pro Match). Strände, Seen, Berge, Höhlen, Wüste, Schnee und Wälder. Schwimmen, Bauen und Abbauen sind erlaubt. Server und Clients erzeugen dieselbe Welt aus dem Seed (`shared/worldgen.js`).
 - **Blöcke**: 64-px-Texturen mit Detailstruktur, Normal-Maps, PBR-Material, Himmelsreflexionen und Tone-Mapping.
 - **Waffen**: Schwerter, Axt, Bogen und Pfeile sind echte 3D-Modelle mit Metall-, Leder- und Holz-Materialien (`client/js/weapons.js`).
+
+## Verbindungssystem (neu)
+- **Handshake + Version:** Der Server meldet beim Verbinden sofort Protokoll-Version und Spielerzahl. Bei einer neuen Version fordert der Client zum Neuladen auf.
+- **Zeitlimits statt Endlosschleife:** Server suchen max. 5 s, Anmelden max. 8 s, danach klare Fehlermeldung oder Offline-Modus.
+- **Offline-Fallback:** Die Einzeldatei-Version (Artifact/Vercel) startet ohne Server direkt im Offline-Modus gegen Bots. Mit `?server=host:port` oder unter Optionen → Server-Adresse verbindet sie mit einem echten Server und fällt bei Ausfall automatisch auf Offline zurück.
+- **Heartbeat + Ping-Anzeige:** Alle 4 s Ping, Anzeige oben rechts (grün/gelb/rot). Tote Verbindungen werden erkannt (Client 12 s, Server 30 s).
+- **Automatisches Wiederverbinden:** Exponentielles Backoff, Hinweisbanner, Anmeldung läuft automatisch erneut.
+- **Match-Wiederaufnahme:** Bricht die Verbindung mitten im Kampf ab, friert der Server das Match ein und wartet 20 s (`AWAY_MS`). Wer rechtzeitig zurückkommt, spielt weiter, sonst gilt es als Aufgabe. Der Gegner sieht einen Hinweis.
+- **Konto-Übernahme:** Eine neue Anmeldung desselben Kontos (gleicher Token) ersetzt die alte Verbindung, die abgemeldet wird.
+- **Automatische Anmeldung** für wiederkehrende Spieler (abbrechbar, Abmelden-Knopf im Menü).
+- `npm test` prüft Handshake, Ping, Übernahme, falschen Token, Wiederaufnahme und Ablauf der Karenzzeit.

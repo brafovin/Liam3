@@ -5,10 +5,11 @@ import { fileURLToPath } from 'node:url';
 import { WebSocketServer } from 'ws';
 import { MODES } from '../shared/modes.js';
 import * as db from './db.js';
-import { Match } from './match.js';
+import { Match, AWAY_MS } from './match.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = +process.env.PORT || 3000;
+const PROTO = 2; // bump when the wire protocol changes; clients compare it in the handshake
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.svg': 'image/svg+xml' };
 const mounts = [['/shared/', path.join(root, 'shared')], ['/vendor/three/', path.join(root, 'node_modules', 'three')], ['/', path.join(root, 'client')]];
 
@@ -35,10 +36,11 @@ const wss = new WebSocketServer({ server, maxPayload: 64 * 1024 });
 const conns = new Set();
 const queues = {}; for (const m of Object.keys(MODES)) queues[m] = [];
 const rooms = new Map();
+const away = new Map(); // player name -> { match, mp } for players who dropped out of a running match
 let lobbyDirty = true;
 
 class Conn {
-  constructor(ws) { this.ws = ws; this.user = null; this.state = 'new'; this.match = null; this.mp = null; this.room = null; this.qMode = null; this.qSince = 0; this.rate = 0; }
+  constructor(ws) { this.ws = ws; this.user = null; this.state = 'new'; this.match = null; this.mp = null; this.room = null; this.qMode = null; this.qSince = 0; this.rate = 0; this.lastSeen = Date.now(); this.kicked = false; }
   send(o) { if (this.ws.readyState === 1) this.ws.send(JSON.stringify(o)); }
   get status() { return this.state === 'match' ? 'im Kampf' : this.state === 'queue' ? 'Warteschlange' : this.room ? 'im Raum' : 'Lobby'; }
 }
@@ -67,7 +69,7 @@ setInterval(() => { if (lobbyDirty) { lobbyDirty = false; lobbyPush(); } }, 1000
 const dirty = () => { lobbyDirty = true; };
 
 function startMatch(opts) {
-  const m = new Match({ matchEnded: () => dirty() }, opts);
+  const m = new Match({ matchEnded: (mm) => { for (const [k, v] of away) if (v.match === mm) away.delete(k); dirty(); } }, opts);
   dirty(); return m;
 }
 // matchmaking: widen elo window with waiting time
@@ -88,19 +90,28 @@ setInterval(() => {
   }
 }, 1000);
 
+// dead-connection detection: clients ping every few seconds; silent sockets are dropped
+setInterval(() => { const now = Date.now(); for (const c of conns) { if (now - c.lastSeen > 30000) { c.ws.terminate(); continue; } try { c.ws.ping(); } catch { /* ignore */ } } }, 10000);
+
 wss.on('connection', (ws) => {
   const c = new Conn(ws); conns.add(c);
+  c.send({ t: 'hi', v: PROTO, online: conns.size, ts: Date.now() });
+  ws.on('pong', () => { c.lastSeen = Date.now(); });
   const rateTimer = setInterval(() => { c.rate = 0; }, 1000);
   ws.on('message', (raw) => {
+    c.lastSeen = Date.now();
     if (++c.rate > 150) return;
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (!m || typeof m.t !== 'string') return;
+    if (m.t === 'ping') { c.send({ t: 'pong', ts: typeof m.ts === 'number' ? m.ts : 0, st: Date.now() }); return; }
     try { handle(c, m); } catch (e) { console.error('handler error', m.t, e); }
   });
   ws.on('close', () => {
     clearInterval(rateTimer); conns.delete(c);
     leaveQueue(c); leaveRoom(c);
-    if (c.match) c.match.dispose(c);
+    const mt = c.match;
+    if (mt && c.user && !c.kicked && mt.detach(c)) away.set(c.user.name, { match: mt });
+    else if (mt) mt.dispose(c);
     dirty();
   });
 });
@@ -110,9 +121,17 @@ function handle(c, m) {
     if (c.user) return;
     const r = db.login(String(m.name || ''), String(m.token || '').slice(0, 64));
     if (!r.ok) { c.send({ t: 'err', msg: r.err, fatal: true }); return; }
-    for (const o of conns) if (o !== c && o.user === r.player) { c.send({ t: 'err', msg: 'Dieser Spieler ist bereits online.', fatal: true }); return; }
+    // same account already connected (e.g. a stale socket after a network drop): the newest login wins; a running match moves over
+    let carry = null;
+    for (const o of [...conns]) if (o !== c && o.user === r.player) {
+      if (o.match && !o.match.over && o.match.detach(o)) carry = o.match;
+      o.kicked = true; o.send({ t: 'kicked', msg: 'Du hast dich an anderer Stelle angemeldet.' }); leaveQueue(o); leaveRoom(o); conns.delete(o); o.user = null; o.ws.close(4000, 'replaced');
+    }
     c.user = r.player; c.state = 'lobby'; setSkin(c, m);
-    c.send({ t: 'welcome', profile: db.publicProfile(c.user), skin: c.user.skin, color: c.user.color });
+    c.send({ t: 'welcome', profile: db.publicProfile(c.user), skin: c.user.skin, color: c.user.color, v: PROTO });
+    const pend = away.get(c.user.name);
+    const match = pend && !pend.match.over ? pend.match : carry;
+    if (match) { const seat = match.parts.find((p) => p.away && p.user === c.user); if (seat && match.reattach(c, seat)) away.delete(c.user.name); }
     dirty(); return;
   }
   if (!c.user) return;

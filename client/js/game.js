@@ -321,6 +321,7 @@ export class Game {
       case 'kbadd': { const me = this.me; me.vx += m.x; me.vz += m.z; me.vy = Math.max(me.vy, m.y); me.og = false; break; }
       case 'slow': this.me.vx *= 0.6; this.me.vz *= 0.6; this.me.sprint = false; this.sprintLatch = false; break;
       case 'tp': Object.assign(this.me, { x: m.x, y: m.y, z: m.z, vx: 0, vy: 0, vz: 0 }); this.prev = { x: m.x, y: m.y, z: m.z }; sfx.pearl(); this.parts.spawn(m.x, m.y + 1, m.z, 24, ['#a020f0', '#6a00c0', '#d070ff'], { speed: 4, size: 0.1 }); break;
+      case 'resumed': if (m.hp != null) this.me.hp = m.hp; if (m.abs != null) this.me.abs = m.abs; this.refreshStatus(); break;
       case 'fx': this.me.speed = 2; this.me.speedT = m.speed; break;
       case 'dead': return this.onDead(m);
       case 're': this.scores = m.scores.slice(); this.refreshScore(); break;
