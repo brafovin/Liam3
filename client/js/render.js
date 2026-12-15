@@ -256,7 +256,7 @@ export class HandView {
     const sp = this.swing >= 0 ? this.swing : 0, sw = this.swing >= 0 ? Math.sin(Math.sqrt(sp) * Math.PI) : 0, sw2 = this.swing >= 0 ? Math.sin(sp * sp * Math.PI) : 0;
     const h = this.holder; const it = this.id ? ITEMS[this.id] : null;
     const bx = Math.sin(st.bob) * 0.015 * st.bobAmt, by = Math.abs(Math.cos(st.bob)) * 0.02 * st.bobAmt;
-    let px = 0.42 + bx, py = -0.42 - by - (1 - this.equip) * 0.7, pz = -0.8, rx = 0, ry = 0, rz = 0;
+    let px = 0.52 + bx, py = -0.36 - by - (1 - this.equip) * 0.7, pz = -0.9, rx = 0, ry = 0, rz = 0;
     if (!it) { px = 0.52; py = -0.62 - by; pz = -0.65 - sw * 0.2; rx = -1.1 + sw * 0.6; ry = 0.2 - sw * 0.5; rz = 0.1; this.arm.visible = true; this.itemPivot.visible = false; }
     else { this.arm.visible = false; this.itemPivot.visible = true; }
     if (it) {
@@ -266,7 +266,7 @@ export class HandView {
       if (st.draw) { px = 0.0; py = -0.2 - st.draw * 0.03; pz = -0.6 - st.draw * 0.05; rx = 0; ry = 0.1; }
     }
     h.position.set(px, py, pz); h.rotation.set(rx, ry, rz);
-    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.6); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else this.itemPivot.rotation.set(-0.1, 0.55, 0.18); }
+    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.46); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else if (it.t === 'bow') this.itemPivot.rotation.set(0.15, -0.6, 0.25); else this.itemPivot.rotation.set(0.25, -0.55, 1.2); }
     if (st.hurt) this.mat.emissive.setRGB(0.5, 0, 0); else this.mat.emissive.setRGB(0, 0, 0);
   }
   render(renderer) { renderer.clearDepth(); renderer.render(this.scene, this.cam); }
