@@ -27,7 +27,7 @@ export class Game {
     this.sky = makeSky(this.scene, this.voidY);
     this.scene.environment = getEnv(this.renderer); this.scene.environmentIntensity = 0.6;
     this.scene.add(new THREE.AmbientLight(0xdfe9ff, 1.25)); this.scene.add(new THREE.HemisphereLight(0xaed0ff, 0x9a8a6a, 0.45));
-    const sun = this.sun = new THREE.DirectionalLight(0xfff1d6, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+    const sun = this.sun = new THREE.DirectionalLight(0xfff1d6, 1.9); sun.castShadow = !this.app.lowQuality; sun.shadow.mapSize.set(2048, 2048);
     const sc = sun.shadow.camera; sc.left = sc.bottom = -36; sc.right = sc.top = 36; sc.near = 1; sc.far = 180; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
     this.scene.add(sun, sun.target);
     this.view = new WorldView(this.scene); this.view.load(this.world);

@@ -5,6 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BlockDuels – Minecraft-Style 1v1 PvP</title>
 <link rel="stylesheet" href="style.css">
+<script>
+// Early safety net: show start-up errors instead of an endless "Verbinden".
+(function () {
+  function show(msg) { var el = document.getElementById('login-err'); if (el && !window.__ready) el.textContent = 'Fehler beim Start: ' + msg + ' – bitte Seite neu laden.'; }
+  addEventListener('error', function (e) { show(e.message || 'unbekannt'); });
+  addEventListener('unhandledrejection', function (e) { show(String((e.reason && e.reason.message) || e.reason || 'unbekannt')); });
+  document.addEventListener('DOMContentLoaded', function () { var b = document.getElementById('btn-login'); if (b) b.addEventListener('click', function () { var el = document.getElementById('login-err'); if (!window.__ready && el && !el.textContent) el.textContent = 'Spiel lädt noch ...'; }); });
+})();
+</script>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js"}}</script>
 </head>
 <body>
@@ -128,6 +137,7 @@
       <label>Maus-Empfindlichkeit <b id="v-sens"></b><input id="opt-sens" type="range" min="20" max="300" step="5"></label>
       <label>Sichtfeld (FOV) <b id="v-fov"></b><input id="opt-fov" type="range" min="60" max="110" step="1"></label>
       <label>Lautstärke <b id="v-vol"></b><input id="opt-vol" type="range" min="0" max="100" step="5"></label>
+      <label>Grafikqualität <select id="opt-quality" class="mcinput"><option value="auto">Automatisch</option><option value="high">Hoch (Schatten, volle Auflösung)</option><option value="low">Niedrig (schneller)</option></select></label>
       <label><input id="opt-fps" type="checkbox"> Debug-Info (FPS/Ping) anzeigen</label>
       <h3>Steuerung</h3>
       <p class="dim keys">WASD Bewegen · Leertaste Springen · Shift / W-W Sprinten · C Schleichen<br>Linksklick Schlagen/Abbauen · Rechtsklick Benutzen/Platzieren/Blocken<br>1–9 / Mausrad Hotbar · E Inventar · F5 Kameraperspektive · F3 Debug · Esc Pause</p>

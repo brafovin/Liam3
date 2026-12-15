@@ -16,17 +16,27 @@ document.documentElement.style.setProperty('--dirt', `url(${menuBackground()})`)
 const SPLASH = ['1v1 me!', 'Kein Lag, nur Skill!', 'W-Tap!', 'Block-Hit!', 'Crits!', 'Sky-Arenen!', 'ELO grinden!', 'Gapple Time!', 'Pearl & Pot!', 'Knockback!', 'Bridge it!'];
 $('#splash').textContent = $('#splash2').textContent = SPLASH[Math.floor(Math.random() * SPLASH.length)];
 
-const opts = Object.assign({ sens: 1, fov: 70, vol: 0.5, debug: false }, LS('bd_opts', {}));
+const opts = Object.assign({ sens: 1, fov: 70, vol: 0.5, debug: false, quality: 'auto' }, LS('bd_opts', {}));
 const profile = { name: LS('bd_name', ''), token: LS('bd_token', null) || Array.from(crypto.getRandomValues(new Uint8Array(16))).map((b) => b.toString(16).padStart(2, '0')).join(''), color: LS('bd_color', 0), skin: LS('bd_skin', null) };
 SS('bd_token', profile.token);
 setVolume(opts.vol);
 
-const renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: true, powerPreference: 'high-performance' });
-renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+// The renderer must never stop the menus from working: without WebGL we show a clear message instead of failing silently.
+let renderer = null, glError = '', lowQuality = opts.quality === 'low';
+for (const aa of lowQuality ? [false] : [true, false]) {
+  try { renderer = new THREE.WebGLRenderer({ canvas: $('#gl'), antialias: aa, powerPreference: 'high-performance' }); break; } catch (e) { glError = e.message || String(e); }
+}
+if (renderer) {
+  try { // software renderers (no real GPU) get the light settings automatically
+    const gl = renderer.getContext(), dbg = gl.getExtension('WEBGL_debug_renderer_info'), name = dbg ? String(gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)) : '';
+    if (opts.quality !== 'high' && /swiftshader|llvmpipe|software|basic render/i.test(name)) lowQuality = true;
+  } catch { /* ignore */ }
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
+  renderer.shadowMap.enabled = !lowQuality; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.setPixelRatio(lowQuality ? 1 : Math.min(devicePixelRatio, 2));
+}
 const net = LocalNet ? new LocalNet() : new Net();
-const app = { renderer, net, opts, profile, leaveMatch };
+const app = { renderer, net, opts, profile, leaveMatch, lowQuality };
 let game = null, lobby = { players: [], q: {} }, me = null, selMode = 'classic', lbMode = 'all', room = null, queueing = false;
 
 // ---------------------------------------------------------------- helpers
@@ -63,7 +73,7 @@ $('#in-name').onkeydown = (e) => { if (e.key === 'Enter') login(); };
 // ---------------------------------------------------------------- network handlers
 net.on('err', (m) => { if (m.fatal) { $('#login-err').textContent = m.msg; $('#btn-login').disabled = false; } else { toast(m.msg); $('#room-err').textContent = m.msg; } });
 net.on('close', () => { toast('Verbindung zum Server verloren – lade neu...', 4000); setTimeout(() => location.reload(), 3000); });
-net.on('welcome', (m) => { me = m.profile; $('#btn-login').disabled = false; renderWho(); show('s-main'); });
+net.on('welcome', (m) => { me = m.profile; $('#login-err').textContent = ''; $('#btn-login').disabled = false; renderWho(); show('s-main'); });
 net.on('lobby', (m) => { lobby = m; renderOnline(); if (!$('#s-modes').classList.contains('hidden')) renderModeDetail(); });
 net.on('chat', (m) => { const l = $('#chat-log'), d = document.createElement('div'); d.innerHTML = `<b></b> `; d.querySelector('b').textContent = m.from + ':'; d.appendChild(document.createTextNode(' ' + m.text)); l.appendChild(d); l.scrollTop = l.scrollHeight; while (l.children.length > 60) l.firstChild.remove(); });
 net.on('queue', (m) => {
@@ -76,6 +86,7 @@ net.on('prof', (m) => renderProf(m.p));
 net.on('match', (m) => {
   $('#queue').classList.add('hidden'); queueing = false; room = null;
   $$('.screen').forEach((s) => s.classList.add('hidden'));
+  if (!renderer) { toast('3D-Grafik (WebGL) ist in diesem Browser nicht verfügbar. Aktiviere die Hardwarebeschleunigung oder nutze Chrome/Edge/Firefox.', 7000); show('s-main'); net.send({ t: 'quit' }); return; }
   game = new Game(app); game.start(m); window.__game = game;
 });
 net.on('*', (m) => { if (game && game.running && m.t !== 'match') game.handle(m); });
@@ -156,6 +167,10 @@ function renderProf(p) {
 // ---------------------------------------------------------------- options
 const bindOpt = (id, key, scale, fmt) => { const el = $('#opt-' + id), v = $('#v-' + id); el.value = opts[key] * scale; v.textContent = fmt(el.value); el.oninput = () => { opts[key] = el.value / scale; v.textContent = fmt(el.value); SS('bd_opts', opts); if (key === 'vol') setVolume(opts.vol); }; };
 bindOpt('sens', 'sens', 100, (v) => v + '%'); bindOpt('fov', 'fov', 1, (v) => v + '°'); bindOpt('vol', 'vol', 100, (v) => v + '%');
+const q = $('#opt-quality'); if (q) { q.value = opts.quality; q.onchange = () => { opts.quality = q.value; SS('bd_opts', opts); toast('Grafikqualität wird beim nächsten Neuladen übernommen.', 3000); }; }
 $('#opt-fps').checked = opts.debug; $('#opt-fps').onchange = (e) => { opts.debug = e.target.checked; SS('bd_opts', opts); };
 
 window.__app = app;
+
+if (!renderer) $('#login-err').textContent = 'Hinweis: WebGL fehlt in diesem Browser. Menüs gehen, Spielen braucht 3D-Grafik (Hardwarebeschleunigung aktivieren).';
+window.__ready = true;
