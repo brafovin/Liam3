@@ -1,3 +1,7 @@
 node_modules
 data/players.json
 dist/
+
+shop/.env
+shop/private/*
+!shop/private/.gitkeep
