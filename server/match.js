@@ -131,7 +131,7 @@ export class Match {
     const mode = this.mode;
     const eye = [att.x, att.y + EYE - (att.sneak ? 0.08 : 0), att.z];
     const reach = distToBox(eye[0], eye[1], eye[2], playerBox(vic, 0.1));
-    if (reach > 5.4) return; // max melee reach: 5 blocks (+ lag tolerance)
+    if (reach > 5.0) return; // hard melee reach limit: 5 blocks
     if (vic.inv > (20 - mode.hitDelay)) return; // invulnerability window
     const heldId = att.held, it = ITEMS[heldId];
     let base = 1, spd = 4;
