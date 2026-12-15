@@ -19,4 +19,5 @@ html = html.replace(/<script type="importmap">.*?<\/script>/s, '')
   .replace('<script type="module" src="js/main.js"></script>', () => `<script>window.__LOCAL__=true</script><script type="module">${js}</script>`);
 fs.mkdirSync(path.join(root, 'dist'), { recursive: true });
 fs.writeFileSync(path.join(root, 'dist/standalone.html'), html);
+fs.writeFileSync(path.join(root, 'dist/index.html'), html);
 console.log('size KB', Math.round(html.length / 1024));

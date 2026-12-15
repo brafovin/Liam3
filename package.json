@@ -6,7 +6,7 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node server/selftest.js"
+    "test": "node server/selftest.js", "build": "node tools/build-standalone.mjs"
   },
   "dependencies": {
     "three": "^0.180.0",
