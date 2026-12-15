@@ -124,7 +124,7 @@ export class Game {
     const bh = raycast(this.world, ex, ey, ez, dx, dy, dz, 5);
     const bd = bh ? bh.dist : 99;
     let best = null, bestD = 99;
-    const od = rayAABB(ex, ey, ez, dx, dy, dz, this.oppBox(0.1), 3.1);
+    const od = rayAABB(ex, ey, ez, dx, dy, dz, this.oppBox(0.1), 5);
     if (od >= 0 && !this.opp.dead) { best = 'p'; bestD = od; }
     for (const [id, e] of this.ents) if (e.k === 'crystal') {
       const p = e.obj.position, b = [p.x - 0.9, p.y - 1.0, p.z - 0.9, p.x + 0.9, p.y + 1.0, p.z + 0.9], d = rayAABB(ex, ey, ez, dx, dy, dz, b, 4.6);

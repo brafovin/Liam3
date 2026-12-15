@@ -131,7 +131,7 @@ export class Match {
     const mode = this.mode;
     const eye = [att.x, att.y + EYE - (att.sneak ? 0.08 : 0), att.z];
     const reach = distToBox(eye[0], eye[1], eye[2], playerBox(vic, 0.1));
-    if (reach > 3.7) return;
+    if (reach > 5.4) return; // max melee reach: 5 blocks (+ lag tolerance)
     if (vic.inv > (20 - mode.hitDelay)) return; // invulnerability window
     const heldId = att.held, it = ITEMS[heldId];
     let base = 1, spd = 4;
@@ -354,7 +354,7 @@ export class Match {
     b.yaw += Math.max(-L.turn, Math.min(L.turn, dyaw));
     b.pitch = Math.max(-1, Math.min(1, -Math.atan2((o.y + 1.2) - (b.y + EYE), dist)));
     if (--b.strafeT <= 0) { b.strafe = rnd() < 0.5 ? -1 : 1; b.strafeT = 12 + Math.floor(rnd() * 30); }
-    const inp = { f: dist > 1.6 ? 1 : 0, s: dist < 5 ? b.strafe * 0.7 : 0, jump: false, sneak: false };
+    const inp = { f: dist > 2.2 ? 1 : 0, s: dist < 5 ? b.strafe * 0.7 : 0, jump: false, sneak: false };
     b.sprint = inp.f > 0 && dist > 2.4;
     // avoid running off ledges
     const lx = b.x + b.vx * 6, lz = b.z + b.vz * 6;
@@ -373,7 +373,7 @@ export class Match {
     if (dist < 0.6 && Math.abs(b.y - o.y) < 1.8) { const nx = dist > 0.001 ? -dx / dist : 1, nz = dist > 0.001 ? -dz / dist : 0, k = Math.min(0.15, (0.6 - dist) * 0.5); if (!overlapsSolid(this.world, b.x + nx * k, b.y, b.z + nz * k)) { b.x += nx * k; b.z += nz * k; } }
     if (b.atkCd > 0) b.atkCd--;
     const reach = distToBox(b.x, b.y + EYE, b.z, playerBox(o, 0));
-    if (reach < 2.9 && b.atkCd <= 0 && o.alive && this.state === 'live') {
+    if (reach < 4.8 && b.atkCd <= 0 && o.alive && this.state === 'live') {
       b.atkCd = L.cd[0] + Math.floor(rnd() * (L.cd[1] - L.cd[0]));
       if (rnd() > L.miss) { this.send(o, { t: 'sw' }); this.attack(b, o); }
     }
