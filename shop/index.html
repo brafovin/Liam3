@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NEON BREACH – Shop | Cyber-Zombie FPS für 5,00 €</title>
+<meta name="description" content="NEON BREACH: Der Cyber-Zombie-Shooter. Vollversion für 5,00 €. Direkte Preise, keine In-Game-Währung, kein Pay-to-Win.">
+<style>
+:root{--bg:#0D0F12;--bg2:#13171c;--bg3:#1a1f26;--line:#262d36;--tx:#e9eef3;--mut:#9aa7b4;--ac:#00e5ff;--ac2:#ff2bd6;--ok:#39ff88;--warn:#ffb020;--r:4px;
+--hd:"Rajdhani","Orbitron","Arial Narrow","Roboto Condensed","Segoe UI",system-ui,sans-serif;--bd:"Inter","Roboto","Segoe UI",system-ui,-apple-system,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px;overflow-x:hidden}
+body{background:var(--bg);color:var(--tx);font-family:var(--bd);line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+img,svg{display:block;max-width:100%}
+:focus-visible{outline:2px solid var(--ac);outline-offset:3px}
+.wrap{width:min(1200px,92%);margin-inline:auto}
+h1,h2,h3,.hd{font-family:var(--hd);text-transform:uppercase;letter-spacing:.06em;line-height:1.05}
+.skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:var(--ac);color:#000;padding:8px 14px;z-index:99}
+
+/* header */
+header{position:sticky;top:0;z-index:50;background:rgba(13,15,18,.88);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.bar{display:flex;align-items:center;gap:22px;height:70px}
+.logo{display:flex;align-items:center;gap:10px;font-family:var(--hd);font-weight:700;font-size:1.55rem;letter-spacing:.14em}
+.logo i{width:30px;height:30px;display:grid;place-items:center;border:2px solid var(--ac);color:var(--ac);font-style:normal;font-size:1rem;clip-path:polygon(0 0,75% 0,100% 25%,100% 100%,25% 100%,0 75%);box-shadow:0 0 14px rgba(0,229,255,.5)}
+.logo b{color:var(--ac)}
+nav{display:flex;gap:6px;margin-left:auto}
+nav a{font-family:var(--hd);font-weight:600;text-transform:uppercase;letter-spacing:.1em;font-size:1rem;padding:8px 14px;color:var(--mut);position:relative;transition:color .15s}
+nav a:hover{color:var(--tx)}
+nav a::after{content:"";position:absolute;left:14px;right:14px;bottom:2px;height:2px;background:var(--ac);transform:scaleX(0);transition:transform .2s}
+nav a:hover::after{transform:scaleX(1)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font-family:var(--hd);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:1.05rem;padding:12px 24px;border-radius:var(--r);transition:transform .15s,box-shadow .15s,background .15s;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+.btn.pri{background:var(--ac);color:#031418;box-shadow:0 0 0 0 rgba(0,229,255,.6)}
+.btn.pri:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(0,229,255,.45);background:#5cf0ff}
+.btn.ghost{border:1px solid var(--line);background:var(--bg3);color:var(--tx)}
+.btn.ghost:hover{border-color:var(--ac);color:var(--ac)}
+.btn.big{font-size:1.25rem;padding:16px 34px}
+.cartbtn{position:relative;width:46px;height:46px;display:grid;place-items:center;border:1px solid var(--line);border-radius:var(--r);background:var(--bg3);transition:border-color .15s}
+.cartbtn:hover{border-color:var(--ac)}
+.cartbtn svg{width:22px;height:22px;stroke:var(--tx);fill:none;stroke-width:1.8}
+.cartbtn span{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--ac2);color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center;transition:transform .2s}
+.cartbtn span.pop{transform:scale(1.4)}
+.burger{display:none;width:46px;height:46px;border:1px solid var(--line);border-radius:var(--r);background:var(--bg3)}
+.burger i{display:block;width:20px;height:2px;background:var(--tx);margin:4px auto}
+
+/* hero */
+.hero{position:relative;min-height:min(86vh,760px);display:flex;align-items:center;overflow:hidden;border-bottom:1px solid var(--line);isolation:isolate}
+.hero .art{position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 75% 40%,rgba(255,43,214,.28),transparent 55%),radial-gradient(ellipse at 20% 80%,rgba(0,229,255,.22),transparent 55%),linear-gradient(180deg,#0a0c14 0%,#0D0F12 70%)}
+.hero .art svg{position:absolute;inset:auto 0 0 0;width:100%;height:62%}
+.hero .grid{position:absolute;left:-20%;right:-20%;bottom:0;height:42%;background-image:linear-gradient(rgba(0,229,255,.35) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,.35) 1px,transparent 1px);background-size:60px 60px;transform:perspective(380px) rotateX(62deg);transform-origin:bottom;-webkit-mask-image:linear-gradient(0deg,#000,transparent 90%);mask-image:linear-gradient(0deg,#000,transparent 90%);animation:gridmove 3s linear infinite}
+@keyframes gridmove{to{background-position:0 60px}}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);pointer-events:none}
+.hero .in{padding:70px 0;max-width:760px}
+.tag{display:inline-block;max-width:100%;font-family:var(--hd);font-weight:600;letter-spacing:.22em;text-transform:uppercase;font-size:.9rem;color:var(--ac);border:1px solid rgba(0,229,255,.4);padding:4px 12px;margin-bottom:20px;background:rgba(0,229,255,.06)}
+.hero h1{font-size:clamp(2.4rem,6.2vw,4.9rem);font-weight:800;letter-spacing:.04em}
+.hero h1 span{color:var(--ac);text-shadow:0 0 30px rgba(0,229,255,.6)}
+.hero p{margin:22px 0 30px;color:#c3ccd5;font-size:1.12rem;max-width:560px}
+.hero .cta{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.hero .price-note{color:var(--mut);font-size:.9rem}
+.hero .price-note b{color:var(--ok)}
+.stats{display:flex;gap:34px;margin-top:42px;flex-wrap:wrap}
+.stats div{font-family:var(--hd);text-transform:uppercase;letter-spacing:.1em;color:var(--mut);font-size:.9rem}
+.stats b{display:block;font-size:2rem;color:var(--tx);letter-spacing:.04em}
+
+/* sections */
+section{padding:84px 0}
+.sec-h{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:24px;margin-bottom:34px}
+.sec-h h2{font-size:clamp(1.9rem,4vw,3rem)}
+.sec-h h2::before{content:"// ";color:var(--ac)}
+.sec-h p{color:var(--mut);max-width:520px;margin-top:8px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{font-family:var(--hd);font-weight:600;text-transform:uppercase;letter-spacing:.1em;padding:9px 18px;border:1px solid var(--line);background:var(--bg2);color:var(--mut);border-radius:var(--r);transition:all .15s}
+.filters button:hover{color:var(--tx);border-color:#3a4552}
+.filters button[aria-pressed=true]{background:var(--ac);color:#031418;border-color:var(--ac)}
+.cat{margin:38px 0 16px;font-size:1.25rem;color:var(--mut);display:flex;align-items:center;gap:14px}
+.cat::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid-p{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:20px}
+.card{position:relative;display:flex;flex-direction:column;background:linear-gradient(180deg,var(--bg3),var(--bg2));border:1px solid var(--line);border-radius:6px;overflow:hidden;transition:transform .2s,border-color .2s,box-shadow .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--c,var(--ac));box-shadow:0 14px 40px rgba(0,0,0,.5),0 0 0 1px var(--c,var(--ac))}
+.card.hide{display:none}
+.card .img{position:relative;aspect-ratio:16/10;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c,var(--ac)) 30%,transparent),transparent 70%),#0a0d11;border-bottom:1px solid var(--line);overflow:hidden}
+.card .img::before{content:"";position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 26px;opacity:.5;-webkit-mask-image:radial-gradient(circle,#000,transparent 75%);mask-image:radial-gradient(circle,#000,transparent 75%)}
+.card .img svg{position:relative;width:62%;height:78%;filter:drop-shadow(0 0 14px var(--c,var(--ac)));transition:transform .3s}
+.card:hover .img svg{transform:scale(1.08) rotate(-1.5deg)}
+.badge{position:absolute;top:12px;left:12px;z-index:2;font-family:var(--hd);font-weight:700;letter-spacing:.14em;font-size:.78rem;text-transform:uppercase;padding:3px 10px;background:var(--c,var(--ac));color:#031418}
+.card .body{padding:18px 18px 20px;display:flex;flex-direction:column;flex:1;gap:10px}
+.card h3{font-size:1.4rem;letter-spacing:.05em}
+.card ul{list-style:none;color:#b7c2cd;font-size:.92rem;display:grid;gap:5px}
+.card li{padding-left:18px;position:relative}
+.card li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:2px;background:var(--c,var(--ac))}
+.plat{display:flex;gap:8px;align-items:center;margin-top:auto;padding-top:6px}
+.plat span{font-family:var(--hd);font-weight:700;font-size:.78rem;letter-spacing:.08em;padding:2px 8px;border:1px solid var(--line);color:var(--mut);border-radius:3px}
+.plat span.on{color:var(--ok);border-color:rgba(57,255,136,.45)}
+.plat span.soon{opacity:.5;text-decoration:line-through}
+.buy{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:12px;border-top:1px dashed var(--line)}
+.price{font-family:var(--hd);font-weight:700;font-size:1.9rem;letter-spacing:.02em}
+.price small{display:block;font-family:var(--bd);font-weight:400;font-size:.7rem;color:var(--mut);letter-spacing:0;margin-top:-2px}
+.add{background:var(--c,var(--ac));color:#031418;font-family:var(--hd);font-weight:700;text-transform:uppercase;letter-spacing:.1em;padding:10px 16px;border-radius:var(--r);font-size:.95rem;transition:filter .15s,transform .15s;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
+.add:hover{filter:brightness(1.15);transform:translateY(-1px)}
+.add.done{background:var(--ok)}
+
+/* trust */
+.trust{background:var(--bg2);border-block:1px solid var(--line)}
+.tr-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px;margin-bottom:60px}
+.tr{padding:22px;border:1px solid var(--line);background:var(--bg);border-radius:6px}
+.tr svg{width:34px;height:34px;stroke:var(--ac);fill:none;stroke-width:1.7;margin-bottom:12px}
+.tr h3{font-size:1.15rem;margin-bottom:6px}
+.tr p{color:var(--mut);font-size:.93rem}
+.two{display:grid;grid-template-columns:1.2fr 1fr;gap:40px}
+details{border:1px solid var(--line);background:var(--bg);border-radius:6px;margin-bottom:10px;transition:border-color .15s}
+details[open]{border-color:var(--ac)}
+summary{cursor:pointer;list-style:none;padding:16px 20px;font-family:var(--hd);font-weight:600;font-size:1.15rem;letter-spacing:.05em;text-transform:uppercase;display:flex;justify-content:space-between;gap:14px;align-items:center}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";color:var(--ac);font-size:1.5rem;line-height:1;transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details p{padding:0 20px 18px;color:#b7c2cd}
+.req{width:100%;border-collapse:collapse;font-size:.93rem}
+.req th{font-family:var(--hd);text-transform:uppercase;letter-spacing:.1em;text-align:left;color:var(--ac);padding:10px 12px;border-bottom:1px solid var(--line);font-size:.95rem}
+.req td{padding:10px 12px;border-bottom:1px solid var(--line);color:#b7c2cd}
+.req td:first-child{color:var(--tx);font-weight:600}
+.pay{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.pay span{border:1px solid var(--line);background:var(--bg);padding:8px 14px;font-family:var(--hd);font-weight:700;letter-spacing:.1em;border-radius:var(--r)}
+.note{margin-top:14px;font-size:.8rem;color:var(--mut)}
+
+/* footer */
+footer{padding:50px 0 30px;background:#090b0e}
+.ft{display:flex;flex-wrap:wrap;gap:40px;justify-content:space-between}
+.ft h4{font-family:var(--hd);text-transform:uppercase;letter-spacing:.14em;color:var(--ac);margin-bottom:12px}
+.ft a{display:block;color:var(--mut);padding:3px 0;transition:color .15s}
+.ft a:hover{color:var(--tx)}
+.age{display:flex;gap:14px;align-items:center}
+.age b{display:grid;place-items:center;width:56px;height:56px;border:3px solid var(--warn);color:var(--warn);font-family:var(--hd);font-size:1.5rem;border-radius:6px}
+.age small{color:var(--mut);max-width:240px;display:block;line-height:1.4}
+.copy{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:#6a7683;font-size:.82rem}
+.soc{display:flex;gap:10px}
+.soc a{width:40px;height:40px;display:grid!important;place-items:center;border:1px solid var(--line);border-radius:var(--r);padding:0!important}
+.soc a:hover{border-color:var(--ac)}
+.soc svg{width:18px;height:18px;fill:currentColor}
+
+/* drawer + modal */
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.65);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;z-index:60}
+.ov.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(430px,100%);background:var(--bg2);border-left:1px solid var(--ac);transform:translateX(105%);transition:transform .3s cubic-bezier(.2,.8,.2,1);z-index:70;display:flex;flex-direction:column;box-shadow:-20px 0 60px rgba(0,0,0,.6)}
+.drawer.on{transform:none}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dh h2{font-size:1.5rem}
+.x{width:38px;height:38px;border:1px solid var(--line);border-radius:var(--r);font-size:1.3rem;line-height:1}
+.x:hover{border-color:var(--ac);color:var(--ac)}
+.items{flex:1;overflow:auto;padding:14px 22px}
+.empty{color:var(--mut);text-align:center;padding:50px 10px}
+.it{display:grid;grid-template-columns:54px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.it .th{width:54px;height:54px;background:#0a0d11;border:1px solid var(--line);border-radius:4px;display:grid;place-items:center}
+.it .th svg{width:34px;height:34px;filter:drop-shadow(0 0 6px var(--c))}
+.it b{display:block;font-family:var(--hd);text-transform:uppercase;letter-spacing:.05em;font-size:1.05rem;line-height:1.15}
+.it small{color:var(--mut)}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px}
+.qty button{width:26px;height:26px;border:1px solid var(--line);border-radius:3px;line-height:1}
+.qty button:hover{border-color:var(--ac);color:var(--ac)}
+.qty span{min-width:22px;text-align:center;font-weight:600}
+.it .rm{color:var(--mut);font-size:.78rem;text-decoration:underline;margin-top:4px}
+.it .rm:hover{color:var(--ac2)}
+.it .lp{font-family:var(--hd);font-weight:700;font-size:1.2rem;text-align:right}
+.df{padding:20px 22px;border-top:1px solid var(--line);background:var(--bg)}
+.row{display:flex;justify-content:space-between;color:var(--mut);margin-bottom:6px;font-size:.93rem}
+.row.t{color:var(--tx);font-family:var(--hd);font-size:1.6rem;font-weight:700;margin:10px 0 14px;text-transform:uppercase;letter-spacing:.05em}
+.row.t b{color:var(--ac)}
+.df .btn{width:100%}
+.modal{position:fixed;inset:0;z-index:80;display:none;place-items:center;padding:20px}
+.modal.on{display:grid}
+.mbox{position:relative;width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--bg2);border:1px solid var(--ac);border-radius:8px;padding:28px;box-shadow:0 30px 80px rgba(0,0,0,.7)}
+.mbox h2{font-size:1.8rem;margin-bottom:6px}
+.mbox .x{position:absolute;top:14px;right:14px}
+.mbox p,.mbox li{color:#b7c2cd;font-size:.95rem;margin-bottom:10px}
+.mbox ul{padding-left:20px}
+.opt{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px;cursor:pointer;background:var(--bg)}
+.opt:has(input:checked){border-color:var(--ac);background:rgba(0,229,255,.07)}
+.opt input{accent-color:var(--ac)}
+.demo{background:rgba(255,176,32,.08);border:1px solid rgba(255,176,32,.5);color:var(--warn);padding:10px 14px;font-size:.85rem;border-radius:var(--r);margin:14px 0}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,120px);background:var(--bg3);border:1px solid var(--ac);padding:12px 22px;border-radius:var(--r);z-index:90;transition:transform .3s;font-weight:600;box-shadow:0 10px 40px rgba(0,0,0,.6);max-width:92vw}
+.toast.on{transform:translate(-50%,0)}
+
+@media(max-width:860px){
+  nav{position:fixed;top:70px;left:0;right:0;background:var(--bg2);flex-direction:column;padding:12px 4%;border-bottom:1px solid var(--line);transform:translateY(-130%);transition:transform .25s;margin:0;z-index:-1}
+  nav.on{transform:none}
+  .burger{display:block;margin-left:auto}
+  .bar{gap:12px}
+  .bar .btn.pri{padding:10px 14px;font-size:.9rem}
+  .two{grid-template-columns:1fr}
+  section{padding:60px 0}
+}
+@media(max-width:520px){.tag{letter-spacing:.1em;font-size:.8rem}.stats{gap:22px}.bar .btn.pri{display:none}.hero .in{padding:50px 0}.btn.big{width:100%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#shop">Zum Shop springen</a>
+
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="#top" aria-label="NEON BREACH Startseite"><i>N</i>NEON<b>BREACH</b></a>
+    <nav id="nav" aria-label="Hauptnavigation">
+      <a href="#spiel">Das Spiel</a>
+      <a href="#shop" data-go="skin">Skins &amp; DLCs</a>
+      <a href="#shop" data-go="merch">Merchandise</a>
+      <a href="#support">Support</a>
+    </nav>
+    <button class="btn pri" id="hdBuy">Für 5 € kaufen</button>
+    <button class="cartbtn" id="openCart" aria-label="Warenkorb öffnen">
+      <svg viewBox="0 0 24 24"><path d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h8.8a1 1 0 0 0 1-.8L20 8H6.2"/><circle cx="9.5" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg>
+      <span id="cnt">0</span>
+    </button>
+    <button class="burger" id="burger" aria-label="Menü" aria-expanded="false"><i></i><i></i><i></i></button>
+  </div>
+</header>
+
+<main id="top">
+<div class="hero" id="spiel">
+  <div class="art">
+    <svg viewBox="0 0 1440 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1c1236"/><stop offset="1" stop-color="#0D0F12"/></linearGradient></defs>
+      <g fill="url(#sk)" stroke="#2c2060" stroke-width="1.5">
+        <path d="M0 400V250h70v-60h50v80h60v-130h70v150h50v-90h80v-60h60v150h70v-110h60v140h80v-190h70v170h60v-70h80v-100h60v170h70v-120h60v150h80v-80h70v-120h60v200z"/>
+      </g>
+      <g fill="#ff2bd6" opacity=".85"><rect x="90" y="215" width="6" height="6"/><rect x="215" y="150" width="6" height="6"/><rect x="420" y="170" width="6" height="6"/><rect x="760" y="130" width="6" height="6"/><rect x="1010" y="150" width="6" height="6"/><rect x="1260" y="190" width="6" height="6"/></g>
+      <g fill="#00e5ff" opacity=".85"><rect x="140" y="250" width="6" height="6"/><rect x="330" y="180" width="6" height="6"/><rect x="590" y="200" width="6" height="6"/><rect x="900" y="160" width="6" height="6"/><rect x="1130" y="210" width="6" height="6"/><rect x="1370" y="230" width="6" height="6"/></g>
+    </svg>
+    <div class="grid"></div>
+  </div>
+  <div class="wrap"><div class="in">
+    <span class="tag">Cyber-Zombie FPS · Early Access</span>
+    <h1>Volle Action.<br><span>Kein Schnickschnack.</span></h1>
+    <p>Kämpfe dich durch neonbeleuchtete Arenen voller Cyber-Zombies. Drei Waffen, unzählige Upgrades und Bosse, die dich zum Schwitzen bringen. Ein Preis, alles drin: keine In-Game-Währung, kein Pay-to-Win.</p>
+    <div class="cta">
+      <button class="btn pri big" id="heroBuy">Standard Edition · 5,00 €</button>
+      <a class="btn ghost big" href="#shop">Alle Angebote</a>
+    </div>
+    <p class="price-note" style="margin:14px 0 0"><b>Sofort-Download</b> nach dem Kauf · Preis inkl. MwSt.</p>
+    <div class="stats"><div><b>8+</b>Wellen mit Bossen</div><div><b>3</b>Waffen</div><div><b>14</b>Upgrades</div></div>
+  </div></div>
+</div>
+
+<section id="shop">
+  <div class="wrap">
+    <div class="sec-h">
+      <div><h2>Shop</h2><p>Direkte Preise in Euro. Du siehst vor dem Kauf genau, was du bekommst.</p></div>
+      <div class="filters" role="group" aria-label="Produktfilter">
+        <button data-f="all" aria-pressed="true">Alle</button>
+        <button data-f="edition" aria-pressed="false">Editionen</button>
+        <button data-f="skin" aria-pressed="false">Skins &amp; DLCs</button>
+        <button data-f="merch" aria-pressed="false">Merch</button>
+      </div>
+    </div>
+    <div id="products"></div>
+    <p class="note">Platzhalter-Angebot: Preise, Inhalte und Plattformen sind Entwurf und werden vor dem Start an dein echtes Spiel angepasst.</p>
+  </div>
+</section>
+
+<section class="trust" id="support">
+  <div class="wrap">
+    <div class="tr-grid">
+      <div class="tr"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg><h3>Sofort-Lieferung</h3><p>Digitale Produkte erhältst du direkt nach der Zahlung per Download-Link und Code per E-Mail.</p></div>
+      <div class="tr"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg><h3>Faire Direktpreise</h3><p>Alles kostet echtes Geld, direkt in Euro. Keine Premium-Währung, keine Lootboxen, kein Pay-to-Win.</p></div>
+      <div class="tr"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg><h3>Sichere Zahlung</h3><p>Verschlüsselte Zahlung über etablierte Anbieter. Wir sehen deine Zahlungsdaten nie.</p></div>
+      <div class="tr"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg><h3>Echter Support</h3><p>Fragen oder Probleme? Antwort per E-Mail, in der Regel innerhalb von 48 Stunden.</p></div>
+    </div>
+    <div class="two">
+      <div>
+        <h2 style="font-size:2rem;margin-bottom:18px">FAQ</h2>
+        <details open><summary>Was ist in der Standard Edition enthalten?</summary><p>Die komplette Vollversion mit allen Wellen, Bossen, Waffen und Upgrades. Spätere kostenlose Updates sind enthalten.</p></details>
+        <details><summary>Gibt es Pay-to-Win?</summary><p>Nein. Skins und Outfits sind rein kosmetisch und verändern weder Schaden noch Werte.</p></details>
+        <details><summary>Wie bekomme ich mein Spiel nach dem Kauf?</summary><p>Direkt nach der Zahlung erscheint dein Download-Link. Zusätzlich senden wir ihn mit deinem Code per E-Mail.</p></details>
+        <details><summary>Kann ich bei Problemen mein Geld zurückbekommen?</summary><p>Bei digitalen Inhalten gelten die gesetzlichen Regeln zum Widerruf. Details stehen im Bestellvorgang. Bei Problemen hilft dir der Support.</p></details>
+        <details><summary>Wie funktioniert der Merch-Versand?</summary><p>Merchandise wird separat verschickt. Versandkosten und Lieferzeit werden im Warenkorb angezeigt (Platzhalter).</p></details>
+        <details><summary>Welche Zahlungsmethoden gibt es?</summary><p>Vorgesehen sind PayPal, Kreditkarte und Paysafecard.</p></details>
+      </div>
+      <div>
+        <h2 style="font-size:2rem;margin-bottom:18px">Systemanforderungen</h2>
+        <table class="req">
+          <tr><th></th><th>Minimum</th><th>Empfohlen</th></tr>
+          <tr><td>System</td><td>Aktueller Browser</td><td>Chrome / Edge / Firefox</td></tr>
+          <tr><td>Prozessor</td><td>Dual-Core 2,0 GHz</td><td>Quad-Core 3,0 GHz</td></tr>
+          <tr><td>Arbeitsspeicher</td><td>4 GB RAM</td><td>8 GB RAM</td></tr>
+          <tr><td>Grafik</td><td>Integrierte Grafik</td><td>Dedizierte GPU</td></tr>
+          <tr><td>Eingabe</td><td colspan="2">Maus &amp; Tastatur</td></tr>
+        </table>
+        <div class="pay"><span>PayPal</span><span>Kreditkarte</span><span>Paysafecard</span></div>
+        <p class="note">Angaben als Platzhalter, bitte vor dem Start prüfen und anpassen.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="ft">
+      <div><a class="logo" href="#top"><i>N</i>NEON<b>BREACH</b></a><p style="color:var(--mut);margin-top:12px;max-width:260px;font-size:.9rem">Der Cyber-Zombie-Shooter. Volle Action, fairer Preis.</p></div>
+      <div><h4>Shop</h4><a href="#shop">Editionen</a><a href="#shop">Skins &amp; DLCs</a><a href="#shop">Merchandise</a></div>
+      <div><h4>Rechtliches</h4><a href="#" data-modal="impressum">Impressum</a><a href="#" data-modal="datenschutz">Datenschutz</a><a href="#support">Support</a></div>
+      <div><h4>Social</h4><div class="soc">
+        <a href="#" aria-label="Discord"><svg viewBox="0 0 24 24"><path d="M19 5a15 15 0 0 0-3.800-1.200l-.5 1a14 14 0 0 0-4.400 0l-.5-1A15 15 0 0 0 6 5C3.500 8.700 2.800 12.300 3.100 15.800A15 15 0 0 0 7.700 18l1-1.600a10 10 0 0 1-1.600-.8l.4-.3a11 11 0 0 0 9 0l.4.300a10 10 0 0 1-1.600.8l1 1.600a15 15 0 0 0 4.600-2.200c.4-4-.6-7.600-2.900-10.800zM9.300 13.700c-.8 0-1.500-.8-1.500-1.700s.7-1.700 1.500-1.700 1.500.8 1.500 1.700-.7 1.700-1.500 1.700zm5.400 0c-.8 0-1.500-.8-1.500-1.700s.7-1.700 1.500-1.700 1.500.8 1.500 1.700-.7 1.700-1.500 1.700z"/></svg></a>
+        <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24"><path d="M21.600 7.200a2.500 2.500 0 0 0-1.800-1.800C18.200 5 12 5 12 5s-6.200 0-7.800.4A2.500 2.500 0 0 0 2.400 7.200C2 8.800 2 12 2 12s0 3.200.4 4.800a2.500 2.500 0 0 0 1.800 1.800C5.800 19 12 19 12 19s6.200 0 7.800-.4a2.500 2.500 0 0 0 1.800-1.800c.4-1.600.4-4.800.4-4.800s0-3.200-.4-4.800zM10 15V9l5.200 3z"/></svg></a>
+        <a href="#" aria-label="X"><svg viewBox="0 0 24 24"><path d="M17.800 3h3l-6.500 7.500L22 21h-6l-4.700-6.100L5.900 21h-3l7-8L2.500 3h6.100l4.200 5.600zm-1 16.200h1.700L7.800 4.700H6z"/></svg></a>
+      </div></div>
+      <div class="age"><b>16</b><small>Altersfreigabe: Platzhalter. Die tatsächliche USK/PEGI-Einstufung ist noch nicht geprüft.</small></div>
+    </div>
+    <div class="copy">© 2026 NEON BREACH. Alle Preise inkl. gesetzlicher MwSt. Dies ist eine Vorschau: Kauf und Zahlung sind nicht aktiv.</div>
+  </div>
+</footer>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer" aria-label="Warenkorb" aria-hidden="true">
+  <div class="dh"><h2>Warenkorb</h2><button class="x" id="closeCart" aria-label="Schließen">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="df">
+    <div class="row"><span>Zwischensumme</span><span id="sub">0,00 €</span></div>
+    <div class="row"><span>Versand (nur Merch)</span><span id="ship">0,00 €</span></div>
+    <div class="row t"><span>Gesamt</span><b id="tot">0,00 €</b></div>
+    <button class="btn pri" id="checkout">Zur Kasse</button>
+    <button class="btn ghost" id="clear" style="margin-top:8px;padding:8px">Warenkorb leeren</button>
+  </div>
+</aside>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="mbox" id="mbox"></div></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const eur = (c) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
+const SHIP = 499; // Versandpauschale für Merch (Platzhalter), ab 49 € frei
+
+const ART = {
+  box: (c) => `<svg viewBox="0 0 120 150"><rect x="14" y="8" width="92" height="134" rx="4" fill="#0b0e13" stroke="${c}" stroke-width="3"/><rect x="22" y="16" width="76" height="6" fill="${c}"/><path d="M60 40l24 14v28L60 96 36 82V54z" fill="none" stroke="${c}" stroke-width="3"/><circle cx="60" cy="68" r="8" fill="${c}"/><path d="M30 112h60M30 122h40" stroke="${c}" stroke-width="3" opacity=".7"/></svg>`,
+  gun: (c) => `<svg viewBox="0 0 200 110"><path d="M8 52h120l12-12h34l8 10v10h-30l-10 14H98l-8 22H66l6-22H8z" fill="#0b0e13" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M130 44h42M20 60h90" stroke="${c}" stroke-width="2.5" opacity=".7"/><circle cx="150" cy="58" r="5" fill="${c}"/></svg>`,
+  op: (c) => `<svg viewBox="0 0 120 140"><path d="M60 8c-26 0-38 18-38 42v22l12 14h52l12-14V50C98 26 86 8 60 8z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M30 52h60v18H30z" fill="${c}" opacity=".85"/><path d="M42 86v18M78 86v18M44 104h32" stroke="${c}" stroke-width="3"/><path d="M30 118h60l8 16H22z" fill="none" stroke="${c}" stroke-width="3"/></svg>`,
+  pass: (c) => `<svg viewBox="0 0 160 100"><path d="M8 14h144v28a10 10 0 0 0 0 16v28H8V58a10 10 0 0 0 0-16z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M110 14v72" stroke="${c}" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M30 38h58M30 52h40M30 66h50" stroke="${c}" stroke-width="3"/><path d="M130 36l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="${c}" transform="translate(-12 -2) scale(.85)"/></svg>`,
+  pad: (c) => `<svg viewBox="0 0 180 110"><rect x="8" y="14" width="164" height="84" rx="10" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M24 34h60M24 50h40" stroke="${c}" stroke-width="3"/><circle cx="130" cy="56" r="22" fill="none" stroke="${c}" stroke-width="3"/><path d="M130 40v32M114 56h32" stroke="${c}" stroke-width="2.5"/></svg>`,
+  cap: (c) => `<svg viewBox="0 0 160 110"><path d="M22 70c0-30 22-48 56-48s56 18 56 48z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M22 70c-10 2-16 8-12 14 14 6 40 4 68 4s58 2 72-6c2-6-6-10-14-12" fill="none" stroke="${c}" stroke-width="3"/><path d="M62 48l16-10 16 10v14L78 72 62 62z" fill="${c}"/></svg>`,
+  hood: (c) => `<svg viewBox="0 0 160 150"><path d="M56 12c8 12 40 12 48 0l30 18 22 48-22 8-8-16v66H34V70l-8 16-22-8 22-48z" fill="#0b0e13" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M60 14c4 22 36 22 40 0" fill="none" stroke="${c}" stroke-width="3"/><path d="M66 38v22M94 38v22" stroke="${c}" stroke-width="3"/><path d="M60 100h40v22H60z" fill="none" stroke="${c}" stroke-width="3"/></svg>`
+};
+const AC = { cy: '#00e5ff', mg: '#ff2bd6', or: '#ff9a1f', gr: '#39ff88', vi: '#a779ff' };
+const PRODUCTS = [
+  { id: 'std', cat: 'edition', title: 'Standard Edition', price: 500, art: 'box', c: AC.cy, badge: 'Bestseller', plat: [1, 0, 0], bl: ['Vollversion: alle Wellen, Bosse &amp; Upgrades', 'Alle 3 Waffen von Anfang an', 'Kostenlose Updates inklusive'] },
+  { id: 'sup', cat: 'edition', title: 'Supporter Edition', price: 999, art: 'box', c: AC.mg, badge: 'Gründer', plat: [1, 0, 0], bl: ['Vollversion', 'Exklusiver Gründer-Skin', 'Digitaler Soundtrack'] },
+  { id: 'bun', cat: 'edition', title: 'Complete Bundle', price: 1499, art: 'box', c: AC.or, badge: 'Bestes Angebot', plat: [1, 0, 0], bl: ['Vollversion', 'Alle aktuellen Map- &amp; Skin-Pakete', 'Gründer-Skin &amp; Soundtrack'] },
+  { id: 'wsk', cat: 'skin', title: 'Waffen-Skin „Toxic Pulse“', price: 199, art: 'gun', c: AC.gr, plat: [1, 0, 0], bl: ['Skins für alle 3 Waffen', 'Leuchtende Ichor-Optik', 'Rein kosmetisch'] },
+  { id: 'opr', cat: 'skin', title: 'Operator „Nightrunner“', price: 299, art: 'op', c: AC.vi, plat: [1, 0, 0], bl: ['Taktisches Outfit mit Neon-Akzenten', 'Passende Handschuhe', 'Rein kosmetisch'] },
+  { id: 'psn', cat: 'skin', title: 'Season Pass', price: 499, art: 'pass', c: AC.cy, badge: 'Value', plat: [1, 0, 0], bl: ['Direkter Zugriff auf alle saisonalen Belohnungen', 'Keine Freischalt-Währung', 'Alle Inhalte der Saison'] },
+  { id: 'mpd', cat: 'merch', title: 'Taktisches Mauspad', price: 1499, art: 'pad', c: AC.cy, merch: true, plat: [0, 0, 0], bl: ['XL-Format, rutschfeste Unterseite', 'Genähter Rand', 'Neon-Artwork'] },
+  { id: 'cap', cat: 'merch', title: 'Logo-Cap', price: 1999, art: 'cap', c: AC.mg, merch: true, plat: [0, 0, 0], bl: ['Verstellbar', 'Gesticktes Logo', 'Schwarz mit Neon-Akzent'] },
+  { id: 'hod', cat: 'merch', title: 'Operator-Hoodie', price: 3999, art: 'hood', c: AC.or, merch: true, plat: [0, 0, 0], bl: ['Weiches Innenfutter', 'Großer Rückenprint', 'Größen S–XXL'] },
+];
+const GROUPS = [['edition', 'Spiel-Editionen'], ['skin', 'Skins & Erweiterungen'], ['merch', 'Offizielles Merchandise']];
+const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
+
+/* ---------- storage ---------- */
+let mem = {}; const st = { get(k) { try { return localStorage.getItem(k); } catch (e) { return mem[k] || null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch (e) { mem[k] = v; } } };
+let cart = {}; try { const j = JSON.parse(st.get('nb_cart') || '{}'); for (const k in j) if (byId[k] && j[k] > 0) cart[k] = Math.min(9, j[k] | 0); } catch (e) {}
+const save = () => st.set('nb_cart', JSON.stringify(cart));
+
+/* ---------- render products ---------- */
+function card(p) {
+  const plats = ['PC', 'PS5', 'Xbox'].map((n, i) => p.merch ? '' : `<span class="${p.plat[i] ? 'on' : 'soon'}" title="${p.plat[i] ? 'Verfügbar' : 'Nicht verfügbar'}">${n}</span>`).join('') || '<span>Versand weltweit (Platzhalter)</span>';
+  return `<article class="card" data-cat="${p.cat}" style="--c:${p.c}">
+    <div class="img">${p.badge ? `<span class="badge">${p.badge}</span>` : ''}${ART[p.art](p.c)}</div>
+    <div class="body"><h3>${p.title}</h3><ul>${p.bl.map((b) => `<li>${b}</li>`).join('')}</ul>
+    <div class="plat">${plats}</div>
+    <div class="buy"><div class="price">${eur(p.price)}<small>${p.merch ? 'inkl. MwSt., zzgl. Versand' : 'inkl. MwSt. · Digital'}</small></div><button class="add" data-add="${p.id}">In den Warenkorb</button></div></div></article>`;
+}
+$('#products').innerHTML = GROUPS.map(([k, n]) => `<h3 class="cat" data-g="${k}">${n}</h3><div class="grid-p" data-g="${k}">${PRODUCTS.filter((p) => p.cat === k).map(card).join('')}</div>`).join('');
+
+/* ---------- filter ---------- */
+function setFilter(f) {
+  $$('.filters button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.f === f)));
+  $$('#products [data-g]').forEach((el) => { el.style.display = f === 'all' || el.dataset.g === f ? '' : 'none'; });
+}
+$$('.filters button').forEach((b) => b.addEventListener('click', () => setFilter(b.dataset.f)));
+$$('nav a[data-go]').forEach((a) => a.addEventListener('click', () => { setFilter(a.dataset.go); closeNav(); }));
+
+/* ---------- cart ---------- */
+const lines = () => Object.keys(cart).map((id) => ({ p: byId[id], q: cart[id] }));
+function totals() {
+  let sub = 0, merch = 0, n = 0; for (const { p, q } of lines()) { sub += p.price * q; n += q; if (p.merch) merch += p.price * q; }
+  const ship = merch > 0 && merch < 4900 ? SHIP : 0; return { sub, ship, tot: sub + ship, n };
+}
+function renderCart() {
+  const t = totals(), cnt = $('#cnt'); cnt.textContent = t.n; cnt.classList.add('pop'); setTimeout(() => cnt.classList.remove('pop'), 180);
+  $('#items').innerHTML = lines().length ? lines().map(({ p, q }) => `<div class="it" style="--c:${p.c}"><div class="th">${ART[p.art](p.c)}</div><div><b>${p.title}</b><small>${eur(p.price)}${p.merch ? ' · Versand' : ' · Digital'}</small>
+    <div class="qty"><button data-dec="${p.id}" aria-label="Weniger">−</button><span>${q}</span><button data-inc="${p.id}" aria-label="Mehr">+</button></div><button class="rm" data-rm="${p.id}">Entfernen</button></div><div class="lp">${eur(p.price * q)}</div></div>`).join('')
+    : '<div class="empty">Dein Warenkorb ist leer.<br>Starte mit der Standard Edition für 5,00 €.</div>';
+  $('#sub').textContent = eur(t.sub); $('#ship').textContent = t.ship ? eur(t.ship) : (lines().some(({ p }) => p.merch) ? 'Gratis' : eur(0)); $('#tot').textContent = eur(t.tot);
+  $('#checkout').disabled = !t.n; $('#clear').style.display = t.n ? '' : 'none'; $('#checkout').style.opacity = t.n ? 1 : 0.4;
+  save();
+}
+function add(id) { cart[id] = Math.min(9, (cart[id] || 0) + 1); renderCart(); toast(byId[id].title + ' im Warenkorb'); }
+document.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-add],[data-inc],[data-dec],[data-rm]'); if (!b) return;
+  if (b.dataset.add) { add(b.dataset.add); b.classList.add('done'); const o = b.textContent; b.textContent = 'Hinzugefügt ✓'; setTimeout(() => { b.classList.remove('done'); b.textContent = o; }, 1100); }
+  else if (b.dataset.inc) { cart[b.dataset.inc] = Math.min(9, cart[b.dataset.inc] + 1); renderCart(); }
+  else if (b.dataset.dec) { const id = b.dataset.dec; cart[id]--; if (cart[id] <= 0) delete cart[id]; renderCart(); }
+  else if (b.dataset.rm) { delete cart[b.dataset.rm]; renderCart(); }
+});
+$('#clear').addEventListener('click', () => { cart = {}; renderCart(); });
+
+/* ---------- drawer, nav, toast ---------- */
+const ov = $('#ov'), drawer = $('#drawer');
+function openCart() { drawer.classList.add('on'); ov.classList.add('on'); drawer.setAttribute('aria-hidden', 'false'); $('#closeCart').focus(); }
+function closeAll() { drawer.classList.remove('on'); ov.classList.remove('on'); drawer.setAttribute('aria-hidden', 'true'); $('#modal').classList.remove('on'); }
+$('#openCart').addEventListener('click', openCart); $('#closeCart').addEventListener('click', closeAll); ov.addEventListener('click', closeAll);
+addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+const closeNav = () => { $('#nav').classList.remove('on'); $('#burger').setAttribute('aria-expanded', 'false'); };
+$('#burger').addEventListener('click', () => { const on = $('#nav').classList.toggle('on'); $('#burger').setAttribute('aria-expanded', String(on)); });
+$$('nav a').forEach((a) => a.addEventListener('click', closeNav));
+let tt; function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); }
+const buyStd = () => { cart.std = Math.max(1, cart.std || 0); renderCart(); openCart(); };
+$('#hdBuy').addEventListener('click', buyStd); $('#heroBuy').addEventListener('click', buyStd);
+
+/* ---------- modals ---------- */
+function modal(html) { $('#mbox').innerHTML = '<button class="x" data-x aria-label="Schließen">×</button>' + html; $('#modal').classList.add('on'); ov.classList.add('on'); $('#mbox [data-x]').addEventListener('click', closeAll); }
+$('#modal').addEventListener('click', (e) => { if (e.target.id === 'modal') closeAll(); });
+$$('[data-modal]').forEach((a) => a.addEventListener('click', (e) => {
+  e.preventDefault();
+  modal(a.dataset.modal === 'impressum'
+    ? '<h2>Impressum</h2><p class="demo">Platzhalter. Trage hier deine echten Pflichtangaben nach § 5 DDG ein, bevor du verkaufst.</p><p>[Name / Firma]<br>[Straße Hausnummer]<br>[PLZ Ort]<br>E-Mail: [deine@email.de]</p>'
+    : '<h2>Datenschutz</h2><p class="demo">Platzhalter. Eine echte Datenschutzerklärung ist vor dem Start Pflicht.</p><p>Diese Vorschau lädt keine Schriften oder Skripte von Dritten und speichert nur deinen Warenkorb lokal in deinem Browser.</p>');
+}));
+$('#checkout').addEventListener('click', () => {
+  const t = totals(); if (!t.n) return; const phys = lines().some(({ p }) => p.merch);
+  modal(`<h2>Zur Kasse</h2><p>${t.n} Artikel · Gesamt <b style="color:var(--ac)">${eur(t.tot)}</b></p>
+    <div class="demo">Vorschau-Modus: Es wird keine echte Zahlung ausgelöst und kein Download geliefert.</div>
+    <label class="opt"><input type="radio" name="pm" checked> PayPal</label><label class="opt"><input type="radio" name="pm"> Kreditkarte</label><label class="opt"><input type="radio" name="pm"> Paysafecard</label>
+    <label class="opt" style="align-items:flex-start"><input type="checkbox" id="agb" style="margin-top:4px"><span style="font-size:.88rem;color:#b7c2cd">Ich stimme der sofortigen Bereitstellung der digitalen Inhalte zu und weiß, dass dadurch mein Widerrufsrecht erlischt. (Platzhaltertext, bitte rechtlich prüfen lassen.)</span></label>
+    ${phys ? '<p style="font-size:.85rem">Enthält Merchandise: Versand wird separat berechnet.</p>' : ''}
+    <button class="btn pri" id="pay" style="width:100%;margin-top:10px">Bestellung simulieren</button>`);
+  $('#pay').addEventListener('click', () => {
+    if (!$('#agb').checked) { toast('Bitte der Bereitstellung zustimmen'); return; }
+    const n = totals().n; cart = {}; renderCart();
+    modal(`<h2 style="color:var(--ok)">Bestellung simuliert ✓</h2><p>${n} Artikel wurden im Vorschau-Modus „gekauft“. In der echten Version erscheint hier dein Download-Link und der Code.</p><button class="btn pri" data-x2 style="width:100%">Weiter shoppen</button>`);
+    $('[data-x2]').addEventListener('click', closeAll);
+  });
+});
+renderCart();
+if (/[?&]debug/.test(location.search)) window.__shop = { cart: () => cart, totals, setFilter };
+})();
+</script>
+</body>
+</html>
