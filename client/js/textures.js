@@ -16,7 +16,7 @@ const GEN = {
   planks: (x, y, r) => { const b = Math.floor(y / 4); if (y % 4 === 3) return J([110, 85, 46], 8, r); const e = b % 2 ? 4 : 11; if (x === e && y % 4 !== 3) return J([116, 90, 50], 8, r); return J([160 + hrand(b, 1) * 14, 128 + hrand(b, 1) * 10, 74], 14, r); },
   log_side: (x, y, r) => J([104 - hrand(x, 0, 5) * 26, 83 - hrand(x, 0, 5) * 20, 52 - hrand(x, 0, 5) * 12], 16, r),
   log_top: (x, y, r) => { const d = Math.max(Math.abs(x - 7.5), Math.abs(y - 7.5)); if (d > 6.5) return J([104, 83, 52], 14, r); return Math.floor(d) % 2 ? J([172, 138, 86], 12, r) : J([150, 118, 70], 12, r); },
-  leaves: (x, y, r) => { const cl = hrand(x >> 1, y >> 1, 12); const c = J([40 + cl * 36, 106 + cl * 40, 34 + cl * 10], 36, hrand(x, y, 9)); if (hrand(x, y, 4) < 0.16) c[3] = 0; return c; },
+  leaves: (x, y, r) => { const cl = hrand(x >> 1, y >> 1, 12); const c = J([40 + cl * 36, 106 + cl * 40, 34 + cl * 10], 36, hrand(x, y, 9)); if (hrand(x, y, 4) < 0.09) c[3] = 0; return c; },
   sand: (x, y, r) => J([219, 207, 142], 16, r),
   obsidian: (x, y, r) => (r > 0.92 ? J([70, 34, 110], 20, r) : J([22, 16, 34], 12, r)),
   bedrock: (x, y, r) => { const b = hrand(x >> 1, y >> 1, 8); return J([48 + b * 50, 48 + b * 50, 48 + b * 50], 24, r); },
@@ -30,6 +30,8 @@ const GEN = {
   gold: (x, y, r) => (x < 1 || y < 1 || x > 14 || y > 14 ? J([215, 180, 40], 10, r) : J([250 - y * 2, 238 - y * 2, 80 + (x === y ? 60 : 0)], 14, r)),
   sandstone: (x, y, r) => (y === 2 || y === 13 ? J([190, 175, 120], 8, r) : J([216, 203, 155], 12, r)),
   sandstone_top: (x, y, r) => J([219, 207, 142], 14, r),
+  water: (x, y, r) => { const w1 = hrand(x >> 1, y >> 1, 21), s = Math.sin((x + y * 0.6) * 0.9) * 8; return J([44 + w1 * 18 + s * 0.4, 98 + w1 * 24 + s, 186 + w1 * 26 + s], 10, r); },
+  snow: (x, y, r) => J([238 - (hrand(x >> 1, y >> 1, 5) * 10), 243 - (hrand(x >> 1, y >> 1, 5) * 8), 250], 8, r),
 };
 const NAMES = [...new Set(BLOCKS.filter(Boolean).flatMap((b) => (Array.isArray(b.tex) ? b.tex : [b.tex])))];
 export const ATLAS_COLS = 8;
@@ -44,18 +46,62 @@ function tileCanvas(name) {
 }
 export const tileCanvases = {};
 for (const n of NAMES) tileCanvases[n] = tileCanvas(n);
+// ---------- HD (64px) block textures: smooth upscale + procedural micro detail + normal map ----------
+const HD = 64;
+const sstep = (t) => t * t * (3 - 2 * t);
+// tileable value noise: perU / perV lattice cells across the tile
+function tn(u, v, perU, perV, s) {
+  const x = u * perU, y = v * perV, x0 = Math.floor(x), y0 = Math.floor(y), fx = sstep(x - x0), fy = sstep(y - y0);
+  const h = (a, b) => hrand(((a % perU) + perU) % perU, ((b % perV) + perV) % perV, s);
+  const a = h(x0, y0), b = h(x0 + 1, y0), c = h(x0, y0 + 1), d = h(x0 + 1, y0 + 1);
+  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
+}
+const fb = (u, v, per, s, anis = 1) => 0.55 * tn(u, v, per, Math.max(1, Math.round(per * anis)), s) + 0.3 * tn(u, v, per * 2, Math.max(1, Math.round(per * 2 * anis)), s + 1) + 0.15 * tn(u, v, per * 4, Math.max(1, Math.round(per * 4 * anis)), s + 2);
+const STONEISH = new Set(['stone', 'cobble', 'stonebrick', 'obsidian', 'endstone', 'netherrack', 'bedrock', 'sandstone', 'sandstone_top']);
+function detail(name, u, v, s) { // returns [brightness multiplier, height]
+  let m = 1 + (fb(u, v, 6, s) - 0.5) * 0.34, ht = fb(u, v, 8, s + 3);
+  if (name.startsWith('grass')) { const st = tn(u, v, 24, 6, s + 4); m *= 0.82 + st * 0.4; ht = st * 0.8 + ht * 0.2; }
+  else if (name === 'planks') { const g = fb(u, v, 3, s + 5, 14); m *= 0.78 + g * 0.5; ht = g; if (tn(u, v, 3, 3, s + 9) > 0.93) { m *= 0.7; } }
+  else if (name === 'log_side') { const g = fb(u, v, 16, s + 6, 0.12); m *= 0.7 + g * 0.6; ht = g; }
+  else if (name === 'log_top') { const r = Math.sin(Math.hypot(u - 0.5, v - 0.5) * 70 + fb(u, v, 4, s) * 4); m *= 0.88 + r * 0.1; ht = 0.5 + r * 0.25; }
+  else if (name === 'dirt') { const p = tn(u, v, 12, 12, s + 7); if (p > 0.74) { m *= 1.25; ht += 0.35; } m *= 0.92 + fb(u, v, 18, s + 8) * 0.2; }
+  else if (name === 'sand') { m *= 0.94 + fb(u, v, 32, s) * 0.14; ht = fb(u, v, 20, s + 2) * 0.5; }
+  else if (STONEISH.has(name)) { const r = Math.abs(tn(u, v, 5, 5, s + 3) - 0.5) * 2, r2 = Math.abs(tn(u, v, 11, 11, s + 4) - 0.5) * 2; const crack = Math.min(r < 0.07 ? 1 - r / 0.07 : 0, 1) * 0.55 + (r2 < 0.05 ? 0.25 : 0); m *= 1 - crack; ht -= crack; }
+  else if (name.startsWith('wool')) { const wv = Math.sin(u * 128) * Math.sin(v * 128); m *= 0.93 + wv * 0.07; ht = 0.5 + wv * 0.4; }
+  else if (name === 'snow') { m *= 0.97 + fb(u, v, 14, s) * 0.06; ht = fb(u, v, 12, s) * 0.5; }
+  else if (name === 'water') { ht = 0.5; }
+  return [m, ht];
+}
+export const hdCanvases = {}, hdNormals = {};
+function hdTile(name) {
+  const c = document.createElement('canvas'); c.width = c.height = HD; const g = c.getContext('2d');
+  g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(tileCanvases[name], 0, 0, HD, HD);
+  const img = g.getImageData(0, 0, HD, HD), d = img.data, hmap = new Float32Array(HD * HD), seed = name.length * 13 + name.charCodeAt(0);
+  for (let y = 0; y < HD; y++) for (let x = 0; x < HD; x++) {
+    const u = x / HD, v = y / HD, o = (y * HD + x) * 4, [m, ht] = detail(name, u, v, seed), gr = 0.96 + hrand(x, y, seed) * 0.08;
+    d[o] = clamp(d[o] * m * gr); d[o + 1] = clamp(d[o + 1] * m * gr); d[o + 2] = clamp(d[o + 2] * m * gr);
+    hmap[y * HD + x] = ht + (d[o] + d[o + 1] + d[o + 2]) / 765 * 0.6;
+  }
+  g.putImageData(img, 0, 0);
+  const n = document.createElement('canvas'); n.width = n.height = HD; const ng = n.getContext('2d'), nimg = ng.createImageData(HD, HD), K = name === 'water' || name === 'glass' ? 0 : 2.4;
+  const H = (x, y) => hmap[((y + HD) % HD) * HD + ((x + HD) % HD)];
+  for (let y = 0; y < HD; y++) for (let x = 0; x < HD; x++) {
+    const dx = (H(x + 1, y) - H(x - 1, y)) * K, dy = (H(x, y + 1) - H(x, y - 1)) * K, l = Math.hypot(dx, dy, 1), o = (y * HD + x) * 4;
+    nimg.data[o] = (-dx / l * 0.5 + 0.5) * 255; nimg.data[o + 1] = (dy / l * 0.5 + 0.5) * 255; nimg.data[o + 2] = (1 / l * 0.5 + 0.5) * 255; nimg.data[o + 3] = 255;
+  }
+  ng.putImageData(nimg, 0, 0); hdNormals[name] = n; return c;
+}
 export function buildAtlas() {
-  const rows = Math.ceil(NAMES.length / ATLAS_COLS);
-  const c = document.createElement('canvas'); c.width = ATLAS_COLS * TS; c.height = rows * TS;
-  const g = c.getContext('2d');
-  NAMES.forEach((n, i) => g.drawImage(tileCanvases[n], (i % ATLAS_COLS) * TS, Math.floor(i / ATLAS_COLS) * TS));
-  const t = new THREE.CanvasTexture(c);
-  t.magFilter = THREE.NearestFilter; t.minFilter = THREE.NearestFilter; t.generateMipmaps = false; t.colorSpace = THREE.SRGBColorSpace;
-  return { texture: t, rows };
+  const rows = Math.ceil(NAMES.length / ATLAS_COLS), W = ATLAS_COLS * HD, Hh = rows * HD;
+  const c = document.createElement('canvas'); c.width = W; c.height = Hh; const n = document.createElement('canvas'); n.width = W; n.height = Hh;
+  const g = c.getContext('2d'), ng = n.getContext('2d');
+  NAMES.forEach((nm, i) => { hdCanvases[nm] = hdTile(nm); const x = (i % ATLAS_COLS) * HD, y = Math.floor(i / ATLAS_COLS) * HD; g.drawImage(hdCanvases[nm], x, y); ng.drawImage(hdNormals[nm], x, y); });
+  const mk = (cv, srgb) => { const t = new THREE.CanvasTexture(cv); t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; if (srgb) t.colorSpace = THREE.SRGBColorSpace; return t; };
+  return { texture: mk(c, true), normal: mk(n, false), rows };
 }
 // uv rect (u0,v0,u1,v1) for tile name, v up
 export function tileUV(name, rows) {
-  const i = tileIndex[name], cx = i % ATLAS_COLS, cy = Math.floor(i / ATLAS_COLS), e = 0.0008;
+  const i = tileIndex[name], cx = i % ATLAS_COLS, cy = Math.floor(i / ATLAS_COLS), e = 0.0016;
   return [cx / ATLAS_COLS + e, 1 - (cy + 1) / rows + e, (cx + 1) / ATLAS_COLS - e, 1 - cy / rows - e];
 }
 export function faceTile(id, face) { // face: 0 top 1 bottom 2 side

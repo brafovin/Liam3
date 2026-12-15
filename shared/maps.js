@@ -1,5 +1,6 @@
 import { B } from './blocks.js';
 import { World } from './world.js';
+import { generateWorld } from './worldgen.js';
 
 function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
 function hash(x, z, s) { let h = (x * 374761393 + z * 668265263 + s * 1442695041) | 0; h = Math.imul(h ^ (h >>> 13), 1274126177); return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -177,11 +178,13 @@ def('sky_fortress', 'Sky Fortress', 'classic', [64, 64, 64], (w) => {
   return { spawns: duelSpawns(32, 32, T + 1, 13), voidY: 8 };
 });
 
+def('world_random', 'Zufällige Welt', 'world', [128, 80, 128], (w, seed) => generateWorld(w, seed));
+
 export const MAPS = M;
-export function buildMap(id) {
+export function buildMap(id, seed = 1) {
   const m = M[id];
   const w = new World(m.sx, m.sy, m.sz);
-  const info = m.build(w);
+  const info = m.build(w, seed);
   return { world: w, spawns: info.spawns, voidY: info.voidY, def: m };
 }
 export const mapsForMode = (mode) => Object.values(M).filter((m) => m.mode === mode);

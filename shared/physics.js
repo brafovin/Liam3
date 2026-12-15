@@ -1,3 +1,4 @@
+import { B, isSolid } from './blocks.js';
 // Minecraft-like player physics, 20 ticks per second. Yaw: 0 = looking toward -Z, forward = (-sin, -cos).
 export const PW = 0.3, PH = 1.8, EYE = 1.62, STEP = 0.6;
 const EPS = 1e-7;
@@ -7,7 +8,7 @@ function collect(world, x0, y0, z0, x1, y1, z1, out) {
   for (let y = Math.floor(y0); y <= Math.floor(y1); y++)
     for (let z = Math.floor(z0); z <= Math.floor(z1); z++)
       for (let x = Math.floor(x0); x <= Math.floor(x1); x++)
-        if (world.get(x, y, z)) out.push(x, y, z);
+        if (isSolid(world.get(x, y, z))) out.push(x, y, z);
 }
 const tmp = [];
 // bounding box helper: p.x,p.y,p.z feet center
@@ -78,6 +79,7 @@ export function moveEntity(world, p, dx, dy, dz, sneak) {
     }
   }
   p.x = (bb[0] + bb[3]) / 2; p.y = bb[1]; p.z = (bb[2] + bb[5]) / 2;
+  p.x = Math.max(0.31, Math.min(world.sx - 0.31, p.x)); p.z = Math.max(0.31, Math.min(world.sz - 0.31, p.z)); // invisible world border
   p.hitX = rx !== sx; p.hitZ = rz !== sz;
   p.og = oy !== ry && oy < 0 ? true : (oy < 0 ? false : false);
   if (p.hitX) p.vx = 0;
@@ -95,6 +97,21 @@ export function tickPlayer(world, p, inp) {
   if (p.jt > 0) p.jt--;
   let f = inp.f * 0.98, s = inp.s * 0.98;
   if (sneak) { f *= 0.3; s *= 0.3; }
+  const inW = world.get(Math.floor(p.x), Math.floor(p.y + 0.3), Math.floor(p.z)) === B.WATER;
+  p.inWater = inW;
+  if (inW) { // swimming
+    let d = Math.sqrt(s * s + f * f);
+    if (d >= 0.01) {
+      if (d < 1) d = 1;
+      d = 0.02 * (p.sprint ? 1.3 : 1) / d; s *= d; f *= d;
+      p.vx += f * -Math.sin(p.yaw) + s * Math.cos(p.yaw); p.vz += f * -Math.cos(p.yaw) + s * -Math.sin(p.yaw);
+    }
+    if (inp.jump && (p.hitX || p.hitZ)) p.vy = Math.max(p.vy, 0.3); // climb out onto the shore
+    moveEntity(world, p, p.vx, p.vy, p.vz, false);
+    p.vy = p.vy * 0.8 - 0.02; if (inp.jump) p.vy += 0.04; else if (sneak) p.vy -= 0.04;
+    p.vx *= 0.8; p.vz *= 0.8;
+    return p;
+  }
   if (inp.jump && p.og && !p.jt) {
     p.vy = 0.42; p.jt = 10;
     if (p.sprint) { p.vx -= Math.sin(p.yaw) * 0.2; p.vz -= Math.cos(p.yaw) * 0.2; }
@@ -130,7 +147,7 @@ export function raycast(world, ox, oy, oz, dx, dy, dz, maxDist) {
   let nx = 0, ny = 0, nz = 0, t = 0;
   for (let i = 0; i < 200; i++) {
     const id = world.get(x, y, z);
-    if (id) return { x, y, z, nx, ny, nz, dist: t, id };
+    if (id && id !== B.WATER) return { x, y, z, nx, ny, nz, dist: t, id };
     if (tx < ty && tx < tz) { t = tx; if (t > maxDist) return null; x += sx; tx += tdx; nx = -sx; ny = 0; nz = 0; }
     else if (ty < tz) { t = ty; if (t > maxDist) return null; y += sy; ty += tdy; nx = 0; ny = -sy; nz = 0; }
     else { t = tz; if (t > maxDist) return null; z += sz; tz += tdz; nx = 0; ny = 0; nz = -sz; }

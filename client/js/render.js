@@ -1,10 +1,12 @@
 import * as THREE from 'three';
 import { BLOCKS, isTransparent } from '/shared/blocks.js';
 import { ITEMS } from '/shared/items.js';
+import { weaponMesh, arrowModel } from './weapons.js';
 import { buildAtlas, tileUV, faceTile, itemIcon, armorTexture, crackTextures, hrand } from './textures.js';
 
 export const atlas = buildAtlas();
-export const blockMat = new THREE.MeshLambertMaterial({ map: atlas.texture, vertexColors: true, alphaTest: 0.5 });
+export const blockMat = new THREE.MeshStandardMaterial({ map: atlas.texture, normalMap: atlas.normal, normalScale: new THREE.Vector2(1.1, 1.1), roughness: 0.93, metalness: 0, envMapIntensity: 0.55, vertexColors: true, alphaTest: 0.5 });
+export const waterMat = new THREE.MeshStandardMaterial({ map: atlas.texture, vertexColors: true, roughness: 0.06, metalness: 0.15, envMapIntensity: 1.6, transparent: true, opacity: 0.74, depthWrite: false });
 const depthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map: atlas.texture, alphaTest: 0.5 });
 
 // ---------------- world chunks ----------------
@@ -37,20 +39,22 @@ export class WorldView {
   build(cx, cy, cz) {
     const w = this.world, key = cx + ',' + cy + ',' + cz;
     if (cx < 0 || cy < 0 || cz < 0 || cx * CS >= w.sx || cy * CS >= w.sy || cz * CS >= w.sz) return;
-    const old = this.meshes.get(key); if (old) { this.group.remove(old); old.geometry.dispose(); this.meshes.delete(key); }
-    const pos = [], col = [], uv = [], idx = [], nor = [];
+    for (const k of [key, key + 'w']) { const old = this.meshes.get(k); if (old) { this.group.remove(old); old.geometry.dispose(); this.meshes.delete(k); } }
+    const mk = () => ({ pos: [], col: [], uv: [], idx: [], nor: [] }), land = mk(), wat = mk();
     const x0 = cx * CS, y0 = cy * CS, z0 = cz * CS;
     const sol = (x, y, z) => { const i = w.get(x, y, z); return i !== 0 && !isTransparent(i) ? 1 : 0; };
     for (let y = y0; y < Math.min(y0 + CS, w.sy); y++) for (let z = z0; z < Math.min(z0 + CS, w.sz); z++) for (let x = x0; x < Math.min(x0 + CS, w.sx); x++) {
       const id = w.get(x, y, z); if (!id) continue;
+      const fluid = !!BLOCKS[id].fluid, T = fluid ? wat : land, { pos, col, uv, idx, nor } = T;
       for (const F of FACES) {
         const nb = w.get(x + F.n[0], y + F.n[1], z + F.n[2]);
         if (nb && (!isTransparent(nb) || nb === id)) continue;
         const [u0, v0, u1, v1] = tileUV(faceTile(id, F.f), atlas.rows);
         const base = pos.length / 3, ao = [], vv = 0.93 + 0.14 * hrand(x + z * 131, y, 3) + (id === 7 ? (hrand(x, z, y) - 0.5) * 0.22 : 0);
         const na = F.n[0] ? 0 : F.n[1] ? 1 : 2, a = (na + 1) % 3, b = (na + 2) % 3;
+        const lower = fluid && w.get(x, y + 1, z) !== id; // water surface sits slightly below the block top
         F.v.forEach((v, i) => {
-          pos.push(x + v[0], y + v[1], z + v[2]);
+          pos.push(x + v[0], y + (lower && v[1] === 1 ? 0.88 : v[1]), z + v[2]);
           const bx = x + F.n[0], by = y + F.n[1], bz = z + F.n[2];
           const da = v[a] * 2 - 1, db = v[b] * 2 - 1;
           const p1 = [bx, by, bz], p2 = [bx, by, bz], p3 = [bx, by, bz];
@@ -64,11 +68,15 @@ export class WorldView {
         else idx.push(base + 1, base + 2, base + 3, base + 1, base + 3, base);
       }
     }
-    if (!idx.length) return;
-    const g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    g.computeBoundingSphere();
-    const m = new THREE.Mesh(g, blockMat); m.castShadow = m.receiveShadow = true; m.customDepthMaterial = depthMat; this.group.add(m); this.meshes.set(key, m);
+    const emit = (T, mat, k, shadow) => {
+      if (!T.idx.length) return;
+      const g = new THREE.BufferGeometry();
+      g.setAttribute('position', new THREE.Float32BufferAttribute(T.pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(T.nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(T.col, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(T.uv, 2)); g.setIndex(T.idx);
+      g.computeBoundingSphere();
+      const m = new THREE.Mesh(g, mat); m.receiveShadow = true; if (shadow) { m.castShadow = true; m.customDepthMaterial = depthMat; } else m.renderOrder = 2;
+      this.group.add(m); this.meshes.set(k, m);
+    };
+    emit(land, blockMat, key, true); emit(wat, waterMat, key + 'w', false);
   }
 }
 export function blockGeometry(id) {
@@ -123,6 +131,7 @@ export function makeSky(scene, voidY) {
         c += vec3(1.0, 0.78, 0.45) * pow(s, 8.0) * 0.18 + vec3(1.0, 0.85, 0.55) * pow(s, 64.0) * 0.4 + vec3(1.0, 0.95, 0.8) * pow(s, 700.0) * 1.2;
         c += vec3(1.0) * smoothstep(0.9990, 0.9996, s) * 3.0;
         gl_FragColor = vec4(c, 1.0);
+        #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
   });
@@ -136,6 +145,25 @@ export function makeSky(scene, voidY) {
   for (let i = 0; i < 34; i++) { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: pt, transparent: true, opacity: 0.92, fog: false, depthWrite: false })); const w = 60 + hrand(i, 1, 4) * 90; sp.scale.set(w, w * 0.5, 1); sp.position.set((hrand(i, 3, 1) - 0.5) * 700, 55 + hrand(i, 4, 1) * 70, (hrand(i, 5, 1) - 0.5) * 700); clouds.add(sp); }
   scene.add(clouds);
   return { sky, clouds, update(dt, camPos) { clouds.position.x += dt * 1.5; if (clouds.position.x > 250) clouds.position.x = -250; sky.position.copy(camPos); seas.forEach((q, i) => { q.m.position.x = camPos.x; q.m.position.z = camPos.z; q.t.offset.x += dt * 0.0012 * (i + 1); q.t.offset.y += dt * 0.0004 * (i + 1); }); haze.position.x = camPos.x; haze.position.z = camPos.z; } };
+}
+
+let envTex = null;
+export function getEnv(renderer) {
+  if (envTex) return envTex;
+  const sc = new THREE.Scene();
+  const mat = new THREE.ShaderMaterial({
+    side: THREE.BackSide, uniforms: { sunDir: { value: SUN_DIR } },
+    vertexShader: 'varying vec3 vDir; void main(){ vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec3 vDir; uniform vec3 sunDir;
+      void main(){ vec3 d = normalize(vDir); float h = d.y;
+        vec3 c = mix(vec3(0.75, 0.86, 1.0), vec3(0.18, 0.42, 0.9), smoothstep(0.0, 0.8, h));
+        if (h < 0.0) c = mix(vec3(0.75, 0.86, 1.0), vec3(0.32, 0.30, 0.26), clamp(-h * 2.5, 0.0, 1.0));
+        float s = max(dot(d, sunDir), 0.0); c += vec3(1.0, 0.9, 0.7) * (pow(s, 12.0) * 0.5 + pow(s, 300.0) * 30.0);
+        gl_FragColor = vec4(c, 1.0); }`,
+  });
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), mat));
+  const pm = new THREE.PMREMGenerator(renderer); envTex = pm.fromScene(sc, 0.02).texture; pm.dispose();
+  return envTex;
 }
 
 // ---------------- item meshes (extruded pixels) ----------------
@@ -165,6 +193,7 @@ export function itemMesh(id) { // unit = 1 block (16px => 1)
   if (!id) return null;
   const it = ITEMS[id]; if (!it) return null;
   if (it.t === 'block') { const m = new THREE.Mesh(blockGeometry(it.b), blockMat); m.scale.setScalar(0.5); const gr = new THREE.Group(); gr.add(m); gr.userData.block = true; return gr; }
+  const real = weaponMesh(id); if (real) return real;
   const m = new THREE.Mesh(extrudeGeometry(id), itemMat); const gr = new THREE.Group(); gr.add(m); return gr;
 }
 
@@ -299,10 +328,10 @@ export class HandView {
       if (st.draw) { px = 0.0; py = -0.2 - st.draw * 0.03; pz = -0.6 - st.draw * 0.05; rx = 0; ry = 0.1; }
     }
     h.position.set(px, py, pz); h.rotation.set(rx, ry, rz);
-    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.46); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else if (it.t === 'bow') this.itemPivot.rotation.set(0.15, -0.6, 0.25); else this.itemPivot.rotation.set(0.25, -0.55, 1.2); }
+    if (it) { const blk = it.t === 'block'; this.itemPivot.scale.setScalar(blk ? 0.5 : 0.6); this.itemPivot.position.set(0, 0, 0); if (blk) this.itemPivot.rotation.set(0.15, 0.6, 0); else if (it.t === 'bow') this.itemPivot.rotation.set(0.15, -0.6, 0.25); else this.itemPivot.rotation.set(0.25, -0.55, 1.2); }
     if (st.hurt) this.mat.emissive.setRGB(0.5, 0, 0); else this.mat.emissive.setRGB(0, 0, 0);
   }
-  render(renderer) { renderer.clearDepth(); renderer.render(this.scene, this.cam); }
+  render(renderer) { if (!this.scene.environment) { this.scene.environment = getEnv(renderer); this.scene.environmentIntensity = 1; } renderer.clearDepth(); renderer.render(this.scene, this.cam); }
 }
 
 // ---------------- particles ----------------
@@ -353,12 +382,8 @@ export function makeCrystal() {
   const base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.9), new THREE.MeshBasicMaterial({ color: 0x2a2530 }));
   base.position.y = -0.7; const glow = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTexture('255,110,235'), transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })); glow.scale.set(3.4, 3.4, 1); g.add(outer, inner, base, glow); g.userData.glow = glow; g.userData.spin = [outer, inner]; return g;
 }
-export function makeArrow() {
-  const g = new THREE.Group();
-  const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.7), new THREE.MeshBasicMaterial({ color: 0x8a6a3f }));
-  const tip = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.07, 0.1), new THREE.MeshBasicMaterial({ color: 0xaaaaaa })); tip.position.z = -0.38;
-  const fea = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.01, 0.12), new THREE.MeshBasicMaterial({ color: 0xffffff })); fea.position.z = 0.3;
-  g.add(shaft, tip, fea); return g;
+export function makeArrow() { // tip points to -Z (flight direction)
+  const m = arrowModel(), g = new THREE.Group(); m.scale.setScalar(0.85); m.rotation.x = -Math.PI / 2; m.position.z = 0.35; g.add(m); return g;
 }
 export function makeSpriteIcon(id, size = 0.4) {
   const t = new THREE.CanvasTexture(itemIcon(id)); t.magFilter = THREE.NearestFilter;

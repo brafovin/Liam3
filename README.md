@@ -58,3 +58,8 @@ client/   index.html, style.css, js/ (Rendering, Modelle, Spiel-Loop, UI, Audio)
 ```
 
 Hinweis: Bewegung und Inventar sind client-seitig vertraut (Spaß-Projekt, kein Anti-Cheat).
+
+## Neu: Welt-Modus und realistischere Grafik
+- **Welt**: Jedes Match läuft auf einer neuen, zufällig generierten Insel (Seed pro Match). Strände, Seen, Berge, Höhlen, Wüste, Schnee und Wälder. Schwimmen, Bauen und Abbauen sind erlaubt. Server und Clients erzeugen dieselbe Welt aus dem Seed (`shared/worldgen.js`).
+- **Blöcke**: 64-px-Texturen mit Detailstruktur, Normal-Maps, PBR-Material, Himmelsreflexionen und Tone-Mapping.
+- **Waffen**: Schwerter, Axt, Bogen und Pfeile sind echte 3D-Modelle mit Metall-, Leder- und Holz-Materialien (`client/js/weapons.js`).

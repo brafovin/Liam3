@@ -14,7 +14,7 @@ export const ITEMS = {
   totem: { n: 'Totem der Unsterblichkeit', t: 'totem', stack: 1 },
 };
 for (const k of Object.keys(B)) {
-  if (k === 'AIR') continue;
+  if (k === 'AIR' || k === 'WATER') continue;
   const id = B[k];
   ITEMS['blk_' + id] = { n: BLOCKS[id].name, t: 'block', b: id, stack: 64 };
 }

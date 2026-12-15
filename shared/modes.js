@@ -76,6 +76,17 @@ export const MODES = {
     noDamage: true, kbScale: 1.0, maps: ['sumo_round', 'sumo_square'],
     kit() { return emptyInv(); },
   },
+  world: {
+    id: 'world', name: 'Welt', icon: 'blk_1', desc: 'Jedes Match auf einer neuen, zufällig generierten Insel mit Seen, Bergen, Höhlen und Wäldern. Schwimme, baue und kämpfe.',
+    rounds: 3, cooldown: false, build: true, regen: true, hitDelay: 10, armor: 'iron', sharp: 1, fall: true, world: true,
+    maps: ['world_random'],
+    kit() {
+      const i = emptyInv();
+      i[0] = S('diamond_sword'); i[1] = S('bow'); i[2] = S('gapple', 6); i[3] = S(blockItem(B.PLANKS), 64); i[4] = S(blockItem(B.COBBLE), 64);
+      i[5] = S('arrow', 32); i[6] = S('pearl', 4); i[7] = S(blockItem(B.COBBLE), 64); i[9] = S(blockItem(B.PLANKS), 64); i[10] = S('arrow', 32);
+      return i;
+    },
+  },
   classic: {
     id: 'classic', name: 'Classic PvP', icon: 'iron_sword', desc: 'Das klassische 1.8-Erlebnis: Schwert, Bogen, Eisenrüstung und Äpfel.',
     rounds: 5, cooldown: false, build: false, regen: true, hitDelay: 10, armor: 'iron', sharp: 1, fall: true,

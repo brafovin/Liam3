@@ -97,4 +97,19 @@ await sleep(4500);
 const opp = A.log.filter((m) => m.t === 'o').pop();
 console.log('bot pos', opp.x, opp.y, opp.z, 'my hits taken', A.log.filter((m) => m.t === 'hit').length);
 A.send({ t: 'quit' }); await A.wait('end');
+// ---- world mode: random seed, deterministic generation, bot walks on terrain
+{
+  A.send({ t: 'bot', mode: 'world', level: 'normal' }); const wm = await A.wait('match'); console.log('world match', wm.map, 'seed', wm.seed);
+  if (wm.map !== 'world_random' || typeof wm.seed !== 'number') fail('world match info');
+  const { buildMap } = await import('../shared/maps.js');
+  const m1 = buildMap(wm.map, wm.seed), m2 = buildMap(wm.map, wm.seed), m3 = buildMap(wm.map, wm.seed + 1);
+  if (Buffer.compare(Buffer.from(m1.world.data), Buffer.from(m2.world.data)) !== 0) fail('world not deterministic');
+  if (Buffer.compare(Buffer.from(m1.world.data), Buffer.from(m3.world.data)) === 0) fail('different seeds give same world');
+  await A.wait('go'); const o0 = A.log.filter((m) => m.t === 'o').pop() || { x: 0, z: 0 };
+  await sleep(4000);
+  const o1 = A.log.filter((m) => m.t === 'o').pop();
+  console.log('world bot moved', Math.hypot(o1.x - o0.x, o1.z - o0.z).toFixed(1), 'y', o1.y);
+  if (!o1 || o1.y < 1 || o1.y > 79) fail('world bot position');
+  A.send({ t: 'quit' }); await A.wait('end');
+}
 console.log('ALL OK'); srv.kill(); process.exit(0);

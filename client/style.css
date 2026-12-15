@@ -109,3 +109,4 @@ label { display: block; margin: 10px 0; } label input[type=range] { width: 100%;
 #inv-tip small { display: block; color: #aaa; font-weight: normal; font-size: 12px; }
 @media (max-width: 900px) { #mode-grid { grid-template-columns: repeat(2, 1fr); } .logo span { font-size: 44px; } }
 #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(0,0,0,0) 55%, rgba(0,0,20,.32) 100%); }
+#water-ov { display: none; position: absolute; inset: 0; background: radial-gradient(ellipse at center, rgba(30,90,170,.35), rgba(10,40,100,.6)); pointer-events: none; }

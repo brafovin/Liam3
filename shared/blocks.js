@@ -2,7 +2,7 @@
 export const B = {
   AIR: 0, GRASS: 1, DIRT: 2, STONE: 3, COBBLE: 4, PLANKS: 5, LOG: 6, LEAVES: 7, SAND: 8,
   OBSIDIAN: 9, BEDROCK: 10, STONEBRICK: 11, WOOL_W: 12, WOOL_R: 13, WOOL_B: 14, GLASS: 15,
-  ENDSTONE: 16, NETHERRACK: 17, QUARTZ: 18, GOLD: 19, SANDSTONE: 20, WOOL_K: 21, WOOL_Y: 22, WOOL_G: 23,
+  ENDSTONE: 16, NETHERRACK: 17, QUARTZ: 18, GOLD: 19, SANDSTONE: 20, WOOL_K: 21, WOOL_Y: 22, WOOL_G: 23, WATER: 24, SNOW: 25,
 };
 // tex: [top, bottom, side] or a single name. hard = hardness (-1 unbreakable)
 export const BLOCKS = [
@@ -30,8 +30,10 @@ export const BLOCKS = [
   { name: 'Schwarze Wolle', tex: 'wool_k', hard: 0.8 },
   { name: 'Gelbe Wolle', tex: 'wool_y', hard: 0.8 },
   { name: 'Gruene Wolle', tex: 'wool_g', hard: 0.8 },
+  { name: 'Wasser', tex: 'water', hard: -1, transparent: true, fluid: true },
+  { name: 'Schnee', tex: 'snow', hard: 0.3 },
 ];
-export const isSolid = (id) => id !== 0;
+export const isSolid = (id) => id !== 0 && id !== B.WATER;
 export const isTransparent = (id) => id === 0 || !!(BLOCKS[id] && BLOCKS[id].transparent);
 // seconds to break (hold LMB), roughly "fast enchanted pickaxe" feel
 export function breakTime(id) {

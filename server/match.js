@@ -1,7 +1,7 @@
 import { MODES, applyArmor, eloDelta, BOXING_HITS } from '../shared/modes.js';
 import { ITEMS } from '../shared/items.js';
 import { buildMap } from '../shared/maps.js';
-import { B } from '../shared/blocks.js';
+import { B, isSolid } from '../shared/blocks.js';
 import { tickPlayer, newPhys, playerBox, distToBox, EYE, overlapsSolid } from '../shared/physics.js';
 import * as db from './db.js';
 
@@ -17,7 +17,7 @@ export class Match {
   // players: [{conn, user}|{bot:level}]
   constructor(hub, { mode, map, players, ranked = false }) {
     this.hub = hub; this.id = matchSeq++;
-    this.mode = MODES[mode]; this.mapId = map; this.ranked = ranked;
+    this.mode = MODES[mode]; this.mapId = map; this.ranked = ranked; this.seed = (Math.random() * 2147483647) | 0;
     this.practice = players.some((p) => p.bot);
     this.tick = 0; this.state = 'init'; this.timer = 0; this.round = 0; this.scores = [0, 0];
     this.ents = new Map(); this.entSeq = 1; this.over = false;
@@ -42,7 +42,7 @@ export class Match {
   // ---------- rounds ----------
   startRound(first = false) {
     this.round++;
-    const m = buildMap(this.mapId);
+    const m = buildMap(this.mapId, this.seed);
     this.world = m.world; this.spawns = m.spawns; this.voidY = m.voidY;
     this.ents.clear();
     const spawnOrder = this.round % 2 ? [0, 1] : [1, 0];
@@ -57,7 +57,7 @@ export class Match {
     this.parts.forEach((mp) => {
       const o = this.other(mp);
       if (first) this.send(mp, {
-        t: 'match', id: this.id, mode: this.mode.id, map: this.mapId, you: mp.idx, practice: this.practice, ranked: this.ranked,
+        t: 'match', id: this.id, mode: this.mode.id, map: this.mapId, seed: this.seed, you: mp.idx, practice: this.practice, ranked: this.ranked,
         opp: { name: o.name, elo: o.elo, skin: o.skin, color: o.color, bot: o.bot }, me: { name: mp.name, elo: mp.elo },
       });
       this.send(mp, { t: 'round', n: this.round, scores: this.scores, spawn: [mp.x, mp.y, mp.z, mp.yaw], kit: mp.kit, armor: this.mode.armor, sharp: this.mode.sharp, countdown: 3, first, hits: this.mode.boxing ? this.parts.map((p) => p.hits) : null });
@@ -116,6 +116,7 @@ export class Match {
     mp.x = m.x; mp.y = m.y; mp.z = m.z; mp.yaw = m.yw; mp.pitch = m.pt;
     mp.sneak = !!m.sn; mp.sprint = !!m.sp; mp.slot = m.sl | 0; mp.held = typeof m.h === 'string' ? m.h.slice(0, 20) : null; mp.blocking = !!m.bl && mp.held && ITEMS[mp.held] && ITEMS[mp.held].t === 'weapon' && mp.held.includes('sword');
     const og = !!m.og;
+    if (this.world.get(Math.floor(mp.x), Math.floor(mp.y + 0.3), Math.floor(mp.z)) === B.WATER) mp.airMaxY = mp.y; // water breaks the fall
     if (!og) mp.airMaxY = Math.max(mp.airMaxY, mp.y);
     if (og && !mp.wasOg) {
       const fall = mp.airMaxY - mp.y;
@@ -254,7 +255,7 @@ export class Match {
       let dead = false;
       for (let s = 0; s < 4 && !dead; s++) {
         e.x += e.vx / 4; e.y += e.vy / 4; e.z += e.vz / 4;
-        if (this.world.get(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z))) { this.impact(e, null, true); dead = true; break; }
+        if (isSolid(this.world.get(Math.floor(e.x), Math.floor(e.y), Math.floor(e.z)))) { this.impact(e, null, true); dead = true; break; }
         for (const mp of this.parts) {
           if (!mp.alive || (mp.idx === e.o && e.age < 6)) continue;
           const bx = playerBox(mp, e.k === 'arrow' ? 0.1 : 0.05);
@@ -334,8 +335,8 @@ export class Match {
       if (!w.inb(x, y, z) || y >= w.sy - 2) return false;
       if (Math.hypot(x + 0.5 - mp.x, y + 0.5 - (mp.y + EYE), z + 0.5 - mp.z) > 7.5) return false;
       const cur = w.get(x, y, z);
-      if (id === 0) return cur !== 0 && cur !== B.BEDROCK;
-      if (id < 1 || id >= 24 || cur !== 0) return false;
+      if (id === 0) return cur !== 0 && cur !== B.BEDROCK && cur !== B.WATER;
+      if (id < 1 || id >= B.WATER || (cur !== 0 && cur !== B.WATER)) return false;
       for (const p of this.parts) { const b = playerBox(p, 0); if (x + 1 > b[0] && x < b[3] && y + 1 > b[1] && y < b[4] && z + 1 > b[2] && z < b[5]) return false; }
       return true;
     })();
@@ -361,6 +362,7 @@ export class Match {
     let ground = false; for (let y = Math.floor(b.y); y >= Math.floor(b.y) - 3; y--) if (this.world.get(Math.floor(lx), y, Math.floor(lz))) { ground = true; break; }
     if (!ground && b.og) { inp.f = 0; inp.s = 0; b.sprint = false; b.vx *= 0.5; b.vz *= 0.5; }
     if ((b.hitX || b.hitZ) && b.og) inp.jump = true;
+    if (b.inWater) inp.jump = true;
     if (dist < 3.6 && b.og && rnd() < 0.05 && !this.mode.noDamage) inp.jump = true;
     if (b.eatT > 0) { inp.f *= 0.3; inp.s *= 0.3; b.sprint = false; if (--b.eatT === 0) { this.eat(b, {}); b.gapples--; b.hp = Math.min(20, b.hp + 0); } }
     else if (this.mode.id !== 'nodebuff' && b.hp <= 8 && b.gapples > 0 && !this.mode.noDamage && rnd() < 0.05) b.eatT = 32;
@@ -369,7 +371,7 @@ export class Match {
     b.held = this.mode.id === 'axe' ? 'diamond_axe' : (this.mode.boxing || this.mode.id === 'sumo') ? null : 'diamond_sword';
     b.prevY = b.y;
     tickPlayer(this.world, b, inp);
-    b.airMaxY = b.og ? b.y : Math.max(b.airMaxY, b.y);
+    b.airMaxY = b.og || b.inWater ? b.y : Math.max(b.airMaxY, b.y);
     if (dist < 0.6 && Math.abs(b.y - o.y) < 1.8) { const nx = dist > 0.001 ? -dx / dist : 1, nz = dist > 0.001 ? -dz / dist : 0, k = Math.min(0.15, (0.6 - dist) * 0.5); if (!overlapsSolid(this.world, b.x + nx * k, b.y, b.z + nz * k)) { b.x += nx * k; b.z += nz * k; } }
     if (b.atkCd > 0) b.atkCd--;
     const reach = distToBox(b.x, b.y + EYE, b.z, playerBox(o, 0));

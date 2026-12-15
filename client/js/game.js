@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { MODES, ARMORS, BOXING_HITS } from '/shared/modes.js';
 import { ITEMS } from '/shared/items.js';
-import { BLOCKS, breakTime } from '/shared/blocks.js';
+import { BLOCKS, B, breakTime } from '/shared/blocks.js';
+import { SEA } from '/shared/worldgen.js';
 import { buildMap } from '/shared/maps.js';
 import { tickPlayer, newPhys, raycast, rayAABB, playerBox, overlapsSolid, EYE, PW, PH } from '/shared/physics.js';
-import { WorldView, SUN_DIR, makeSky, PlayerModel, HandView, Particles, makeNametag, makeCrystal, makeArrow, makeSpriteIcon, makeOutline, makeCrack } from './render.js';
+import { WorldView, SUN_DIR, getEnv, makeSky, PlayerModel, HandView, Particles, makeNametag, makeCrystal, makeArrow, makeSpriteIcon, makeOutline, makeCrack } from './render.js';
 import { skinTexture, itemIcon, hudIcon, faceTile, tileCanvases, armorIcon } from './textures.js';
 import { sfx } from './audio.js';
 
@@ -21,14 +22,22 @@ export class Game {
   // ---------------------------------------------------------------- setup
   start(info) {
     this.info = info; this.mode = MODES[info.mode]; this.you = info.you; this.opts = this.app.opts;
-    const map = buildMap(info.map); this.world = map.world; this.voidY = map.voidY;
+    const map = buildMap(info.map, info.seed); this.world = map.world; this.voidY = map.voidY;
     this.scene = new THREE.Scene(); this.camera = new THREE.PerspectiveCamera(this.opts.fov, 1, 0.05, 700);
     this.sky = makeSky(this.scene, this.voidY);
-    this.scene.add(new THREE.AmbientLight(0xdfe9ff, 1.75)); this.scene.add(new THREE.HemisphereLight(0xaed0ff, 0x9a8a6a, 0.55));
+    this.scene.environment = getEnv(this.renderer); this.scene.environmentIntensity = 0.6;
+    this.scene.add(new THREE.AmbientLight(0xdfe9ff, 1.25)); this.scene.add(new THREE.HemisphereLight(0xaed0ff, 0x9a8a6a, 0.45));
     const sun = this.sun = new THREE.DirectionalLight(0xfff1d6, 1.9); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
     const sc = sun.shadow.camera; sc.left = sc.bottom = -36; sc.right = sc.top = 36; sc.near = 1; sc.far = 180; sun.shadow.bias = -0.0005; sun.shadow.normalBias = 0.05; sun.shadow.radius = 2;
     this.scene.add(sun, sun.target);
     this.view = new WorldView(this.scene); this.view.load(this.world);
+    if (this.mode.world) { // endless ocean around the generated island
+      const W = this.world, sea = SEA + 0.88, big = 1600, mat = new THREE.MeshLambertMaterial({ color: 0x2f6fc0, transparent: true, opacity: 0.9, depthWrite: false });
+      for (const [x, z, w, d] of [[-big / 2, W.sz / 2, big, W.sz + 2 * big], [W.sx + big / 2, W.sz / 2, big, W.sz + 2 * big], [W.sx / 2, -big / 2, W.sx, big], [W.sx / 2, W.sz + big / 2, W.sx, big]]) {
+        const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), mat); m.rotation.x = -Math.PI / 2; m.position.set(x, sea, z); m.receiveShadow = true; m.renderOrder = 1; this.scene.add(m);
+      }
+      this.waterOv = document.getElementById('water-ov');
+    }
     this.parts = new Particles(this.scene);
     this.outline = makeOutline(); this.crack = makeCrack(); this.scene.add(this.outline, this.crack);
     const myTex = skinTexture(this.app.profile.color || 0, this.app.profile.skin), oppTex = skinTexture(info.opp.color ?? 3, info.opp.skin);
@@ -324,7 +333,7 @@ export class Game {
     }
   }
   onRound(m) {
-    const b = buildMap(this.info.map); this.world = b.world; this.view.load(this.world);
+    const b = buildMap(this.info.map, this.info.seed); this.world = b.world; this.view.load(this.world);
     const me = this.me; Object.assign(me, { x: m.spawn[0], y: m.spawn[1], z: m.spawn[2], vx: 0, vy: 0, vz: 0, og: true, sprint: false, hp: 20, abs: 0, food: 20, speed: 0, speedT: 0, jt: 0 });
     this.prev = { x: me.x, y: me.y, z: me.z }; this.yaw = m.spawn[3]; this.pitch = 0;
     this.inv = m.kit.map((s) => (s ? { ...s } : null)); this.slot = 0; this.cursor = null; this.using = null;
@@ -479,6 +488,10 @@ export class Game {
     // outline of targeted block
     if (this.mode.build && this.canAct) { const r = raycast(this.world, ex, ey, ez, dx, dy, dz, 5); if (r) { this.outline.visible = true; this.outline.position.set(r.x + 0.5, r.y + 0.5, r.z + 0.5); } else this.outline.visible = false; } else this.outline.visible = false;
     this.sun.target.position.set(Math.round(px), Math.round(py), Math.round(pz)); this.sun.position.copy(this.sun.target.position).addScaledVector(SUN_DIR, 80);
+    if (this.mode.world) {
+      const uw = this.world.get(Math.floor(cam.position.x), Math.floor(cam.position.y), Math.floor(cam.position.z)) === B.WATER;
+      if (uw !== this.underwater) { this.underwater = uw; this.scene.fog.near = uw ? 1 : 110; this.scene.fog.far = uw ? 28 : 300; this.scene.fog.color.set(uw ? 0x1c4f8f : 0xb5d3fb); if (this.waterOv) this.waterOv.style.display = uw ? 'block' : 'none'; }
+    }
     this.parts.update(dt); this.sky.update(dt, cam.position);
     this.renderer.setClearColor(0xb5d3fb); this.renderer.autoClear = true; this.renderer.render(this.scene, cam);
     if (this.camMode === 0 && this.me.hp > 0) { this.renderer.autoClear = false; this.hand.render(this.renderer); }
