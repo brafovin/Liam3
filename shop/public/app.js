@@ -2,7 +2,7 @@
   const C = window.SHOP || {}, $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   $$('[data-name]').forEach((e) => (e.textContent = C.name)); $$('[data-price]').forEach((e) => (e.textContent = C.priceLabel));
-  document.title = `${C.name} – Jetzt kaufen für ${C.priceLabel}`; $('#tagline').textContent = C.tagline; $('#year').textContent = new Date().getFullYear();
+  document.title = `${C.name} – 1v1 PvP Game für ${C.priceLabel}`; $('#tagline').textContent = C.tagline; $('#year').textContent = new Date().getFullYear();
   if (C.heroImage) { const h = $('#heroBg'); h.style.backgroundImage = `url("${C.heroImage}")`; h.classList.add('img'); }
 
   // nav

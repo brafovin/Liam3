@@ -1,7 +1,7 @@
 // ===== HIER ANPASSEN: alle Platzhalter an einer Stelle =====
 window.SHOP = {
-  name: 'SPIELNAME',                 // Name deines Spiels
-  tagline: 'Dein Slogan: kurz, mutig, unvergesslich.',
+  name: 'BLOCKDUELS',                 // Name deines Spiels
+  tagline: 'Das 1v1-PvP-Game: Duelle im Blockstil, gegen Spieler oder Bots.',
   priceLabel: '3,00 €',
   heroImage: '',                     // z. B. 'img/hero.jpg' – leer = animierter Platzhalter
   youtubeId: '',                     // z. B. 'dQw4w9WgXcQ' – leer = Platzhalter
