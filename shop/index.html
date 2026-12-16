@@ -202,7 +202,6 @@ footer{padding:50px 0 30px;background:#090b0e}
     <nav id="nav" aria-label="Hauptnavigation">
       <a href="#spiel">Das Spiel</a>
       <a href="#shop" data-go="skin">Skins &amp; DLCs</a>
-      <a href="#shop" data-go="merch">Merchandise</a>
       <a href="#support">Support</a>
     </nav>
     <button class="btn pri" id="hdBuy">Für 5 € kaufen</button>
@@ -248,7 +247,6 @@ footer{padding:50px 0 30px;background:#090b0e}
         <button data-f="all" aria-pressed="true">Alle</button>
         <button data-f="edition" aria-pressed="false">Editionen</button>
         <button data-f="skin" aria-pressed="false">Skins &amp; DLCs</button>
-        <button data-f="merch" aria-pressed="false">Merch</button>
       </div>
     </div>
     <div id="products"></div>
@@ -271,7 +269,6 @@ footer{padding:50px 0 30px;background:#090b0e}
         <details><summary>Gibt es Pay-to-Win?</summary><p>Nein. Skins und Outfits sind rein kosmetisch und verändern weder Schaden noch Werte.</p></details>
         <details><summary>Wie bekomme ich mein Spiel nach dem Kauf?</summary><p>Direkt nach der Zahlung erscheint dein Download-Link. Zusätzlich senden wir ihn mit deinem Code per E-Mail.</p></details>
         <details><summary>Kann ich bei Problemen mein Geld zurückbekommen?</summary><p>Bei digitalen Inhalten gelten die gesetzlichen Regeln zum Widerruf. Details stehen im Bestellvorgang. Bei Problemen hilft dir der Support.</p></details>
-        <details><summary>Wie funktioniert der Merch-Versand?</summary><p>Merchandise wird separat verschickt. Versandkosten und Lieferzeit werden im Warenkorb angezeigt (Platzhalter).</p></details>
         <details><summary>Welche Zahlungsmethoden gibt es?</summary><p>Vorgesehen sind PayPal, Kreditkarte und Paysafecard.</p></details>
       </div>
       <div>
@@ -296,7 +293,7 @@ footer{padding:50px 0 30px;background:#090b0e}
   <div class="wrap">
     <div class="ft">
       <div><a class="logo" href="#top"><i>N</i>NEON<b>BREACH</b></a><p style="color:var(--mut);margin-top:12px;max-width:260px;font-size:.9rem">Der Cyber-Zombie-Shooter. Volle Action, fairer Preis.</p></div>
-      <div><h4>Shop</h4><a href="#shop">Editionen</a><a href="#shop">Skins &amp; DLCs</a><a href="#shop">Merchandise</a></div>
+      <div><h4>Shop</h4><a href="#shop">Editionen</a><a href="#shop">Skins &amp; DLCs</a></div>
       <div><h4>Rechtliches</h4><a href="#" data-modal="impressum">Impressum</a><a href="#" data-modal="datenschutz">Datenschutz</a><a href="#support">Support</a></div>
       <div><h4>Social</h4><div class="soc">
         <a href="#" aria-label="Discord"><svg viewBox="0 0 24 24"><path d="M19 5a15 15 0 0 0-3.800-1.200l-.5 1a14 14 0 0 0-4.400 0l-.5-1A15 15 0 0 0 6 5C3.500 8.700 2.800 12.300 3.100 15.800A15 15 0 0 0 7.700 18l1-1.600a10 10 0 0 1-1.600-.8l.4-.3a11 11 0 0 0 9 0l.4.300a10 10 0 0 1-1.600.8l1 1.600a15 15 0 0 0 4.600-2.200c.4-4-.6-7.600-2.900-10.800zM9.300 13.700c-.8 0-1.500-.8-1.500-1.700s.7-1.700 1.500-1.700 1.500.8 1.500 1.700-.7 1.700-1.500 1.700zm5.400 0c-.8 0-1.500-.8-1.500-1.700s.7-1.700 1.500-1.700 1.500.8 1.500 1.700-.7 1.700-1.500 1.700z"/></svg></a>
@@ -315,7 +312,6 @@ footer{padding:50px 0 30px;background:#090b0e}
   <div class="items" id="items"></div>
   <div class="df">
     <div class="row"><span>Zwischensumme</span><span id="sub">0,00 €</span></div>
-    <div class="row"><span>Versand (nur Merch)</span><span id="ship">0,00 €</span></div>
     <div class="row t"><span>Gesamt</span><b id="tot">0,00 €</b></div>
     <button class="btn pri" id="checkout">Zur Kasse</button>
     <button class="btn ghost" id="clear" style="margin-top:8px;padding:8px">Warenkorb leeren</button>
@@ -330,16 +326,12 @@ footer{padding:50px 0 30px;background:#090b0e}
 'use strict';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const eur = (c) => new Intl.NumberFormat('de-DE', { style: 'currency', currency: 'EUR' }).format(c / 100);
-const SHIP = 499; // Versandpauschale für Merch (Platzhalter), ab 49 € frei
 
 const ART = {
   box: (c) => `<svg viewBox="0 0 120 150"><rect x="14" y="8" width="92" height="134" rx="4" fill="#0b0e13" stroke="${c}" stroke-width="3"/><rect x="22" y="16" width="76" height="6" fill="${c}"/><path d="M60 40l24 14v28L60 96 36 82V54z" fill="none" stroke="${c}" stroke-width="3"/><circle cx="60" cy="68" r="8" fill="${c}"/><path d="M30 112h60M30 122h40" stroke="${c}" stroke-width="3" opacity=".7"/></svg>`,
   gun: (c) => `<svg viewBox="0 0 200 110"><path d="M8 52h120l12-12h34l8 10v10h-30l-10 14H98l-8 22H66l6-22H8z" fill="#0b0e13" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M130 44h42M20 60h90" stroke="${c}" stroke-width="2.5" opacity=".7"/><circle cx="150" cy="58" r="5" fill="${c}"/></svg>`,
   op: (c) => `<svg viewBox="0 0 120 140"><path d="M60 8c-26 0-38 18-38 42v22l12 14h52l12-14V50C98 26 86 8 60 8z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M30 52h60v18H30z" fill="${c}" opacity=".85"/><path d="M42 86v18M78 86v18M44 104h32" stroke="${c}" stroke-width="3"/><path d="M30 118h60l8 16H22z" fill="none" stroke="${c}" stroke-width="3"/></svg>`,
   pass: (c) => `<svg viewBox="0 0 160 100"><path d="M8 14h144v28a10 10 0 0 0 0 16v28H8V58a10 10 0 0 0 0-16z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M110 14v72" stroke="${c}" stroke-width="2.5" stroke-dasharray="5 5"/><path d="M30 38h58M30 52h40M30 66h50" stroke="${c}" stroke-width="3"/><path d="M130 36l6 12 13 2-10 9 3 13-12-7-12 7 3-13-10-9 13-2z" fill="${c}" transform="translate(-12 -2) scale(.85)"/></svg>`,
-  pad: (c) => `<svg viewBox="0 0 180 110"><rect x="8" y="14" width="164" height="84" rx="10" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M24 34h60M24 50h40" stroke="${c}" stroke-width="3"/><circle cx="130" cy="56" r="22" fill="none" stroke="${c}" stroke-width="3"/><path d="M130 40v32M114 56h32" stroke="${c}" stroke-width="2.5"/></svg>`,
-  cap: (c) => `<svg viewBox="0 0 160 110"><path d="M22 70c0-30 22-48 56-48s56 18 56 48z" fill="#0b0e13" stroke="${c}" stroke-width="3"/><path d="M22 70c-10 2-16 8-12 14 14 6 40 4 68 4s58 2 72-6c2-6-6-10-14-12" fill="none" stroke="${c}" stroke-width="3"/><path d="M62 48l16-10 16 10v14L78 72 62 62z" fill="${c}"/></svg>`,
-  hood: (c) => `<svg viewBox="0 0 160 150"><path d="M56 12c8 12 40 12 48 0l30 18 22 48-22 8-8-16v66H34V70l-8 16-22-8 22-48z" fill="#0b0e13" stroke="${c}" stroke-width="3" stroke-linejoin="round"/><path d="M60 14c4 22 36 22 40 0" fill="none" stroke="${c}" stroke-width="3"/><path d="M66 38v22M94 38v22" stroke="${c}" stroke-width="3"/><path d="M60 100h40v22H60z" fill="none" stroke="${c}" stroke-width="3"/></svg>`
 };
 const AC = { cy: '#00e5ff', mg: '#ff2bd6', or: '#ff9a1f', gr: '#39ff88', vi: '#a779ff' };
 const PRODUCTS = [
@@ -349,11 +341,8 @@ const PRODUCTS = [
   { id: 'wsk', cat: 'skin', title: 'Waffen-Skin „Toxic Pulse“', price: 199, art: 'gun', c: AC.gr, plat: [1, 0, 0], bl: ['Skins für alle 3 Waffen', 'Leuchtende Ichor-Optik', 'Rein kosmetisch'] },
   { id: 'opr', cat: 'skin', title: 'Operator „Nightrunner“', price: 299, art: 'op', c: AC.vi, plat: [1, 0, 0], bl: ['Taktisches Outfit mit Neon-Akzenten', 'Passende Handschuhe', 'Rein kosmetisch'] },
   { id: 'psn', cat: 'skin', title: 'Season Pass', price: 499, art: 'pass', c: AC.cy, badge: 'Value', plat: [1, 0, 0], bl: ['Direkter Zugriff auf alle saisonalen Belohnungen', 'Keine Freischalt-Währung', 'Alle Inhalte der Saison'] },
-  { id: 'mpd', cat: 'merch', title: 'Taktisches Mauspad', price: 1499, art: 'pad', c: AC.cy, merch: true, plat: [0, 0, 0], bl: ['XL-Format, rutschfeste Unterseite', 'Genähter Rand', 'Neon-Artwork'] },
-  { id: 'cap', cat: 'merch', title: 'Logo-Cap', price: 1999, art: 'cap', c: AC.mg, merch: true, plat: [0, 0, 0], bl: ['Verstellbar', 'Gesticktes Logo', 'Schwarz mit Neon-Akzent'] },
-  { id: 'hod', cat: 'merch', title: 'Operator-Hoodie', price: 3999, art: 'hood', c: AC.or, merch: true, plat: [0, 0, 0], bl: ['Weiches Innenfutter', 'Großer Rückenprint', 'Größen S–XXL'] },
 ];
-const GROUPS = [['edition', 'Spiel-Editionen'], ['skin', 'Skins & Erweiterungen'], ['merch', 'Offizielles Merchandise']];
+const GROUPS = [['edition', 'Spiel-Editionen'], ['skin', 'Skins & Erweiterungen']];
 const byId = Object.fromEntries(PRODUCTS.map((p) => [p.id, p]));
 
 /* ---------- storage ---------- */
@@ -363,12 +352,12 @@ const save = () => st.set('nb_cart', JSON.stringify(cart));
 
 /* ---------- render products ---------- */
 function card(p) {
-  const plats = ['PC', 'PS5', 'Xbox'].map((n, i) => p.merch ? '' : `<span class="${p.plat[i] ? 'on' : 'soon'}" title="${p.plat[i] ? 'Verfügbar' : 'Nicht verfügbar'}">${n}</span>`).join('') || '<span>Versand weltweit (Platzhalter)</span>';
+  const plats = ['PC', 'PS5', 'Xbox'].map((n, i) => `<span class="${p.plat[i] ? 'on' : 'soon'}" title="${p.plat[i] ? 'Verfügbar' : 'Nicht verfügbar'}">${n}</span>`).join('');
   return `<article class="card" data-cat="${p.cat}" style="--c:${p.c}">
     <div class="img">${p.badge ? `<span class="badge">${p.badge}</span>` : ''}${ART[p.art](p.c)}</div>
     <div class="body"><h3>${p.title}</h3><ul>${p.bl.map((b) => `<li>${b}</li>`).join('')}</ul>
     <div class="plat">${plats}</div>
-    <div class="buy"><div class="price">${eur(p.price)}<small>${p.merch ? 'inkl. MwSt., zzgl. Versand' : 'inkl. MwSt. · Digital'}</small></div><button class="add" data-add="${p.id}">In den Warenkorb</button></div></div></article>`;
+    <div class="buy"><div class="price">${eur(p.price)}<small>inkl. MwSt. · Digital</small></div><button class="add" data-add="${p.id}">In den Warenkorb</button></div></div></article>`;
 }
 $('#products').innerHTML = GROUPS.map(([k, n]) => `<h3 class="cat" data-g="${k}">${n}</h3><div class="grid-p" data-g="${k}">${PRODUCTS.filter((p) => p.cat === k).map(card).join('')}</div>`).join('');
 
@@ -383,15 +372,15 @@ $$('nav a[data-go]').forEach((a) => a.addEventListener('click', () => { setFilte
 /* ---------- cart ---------- */
 const lines = () => Object.keys(cart).map((id) => ({ p: byId[id], q: cart[id] }));
 function totals() {
-  let sub = 0, merch = 0, n = 0; for (const { p, q } of lines()) { sub += p.price * q; n += q; if (p.merch) merch += p.price * q; }
-  const ship = merch > 0 && merch < 4900 ? SHIP : 0; return { sub, ship, tot: sub + ship, n };
+  let sub = 0, n = 0; for (const { p, q } of lines()) { sub += p.price * q; n += q; }
+  return { sub, tot: sub, n };
 }
 function renderCart() {
   const t = totals(), cnt = $('#cnt'); cnt.textContent = t.n; cnt.classList.add('pop'); setTimeout(() => cnt.classList.remove('pop'), 180);
-  $('#items').innerHTML = lines().length ? lines().map(({ p, q }) => `<div class="it" style="--c:${p.c}"><div class="th">${ART[p.art](p.c)}</div><div><b>${p.title}</b><small>${eur(p.price)}${p.merch ? ' · Versand' : ' · Digital'}</small>
+  $('#items').innerHTML = lines().length ? lines().map(({ p, q }) => `<div class="it" style="--c:${p.c}"><div class="th">${ART[p.art](p.c)}</div><div><b>${p.title}</b><small>${eur(p.price)} · Digital</small>
     <div class="qty"><button data-dec="${p.id}" aria-label="Weniger">−</button><span>${q}</span><button data-inc="${p.id}" aria-label="Mehr">+</button></div><button class="rm" data-rm="${p.id}">Entfernen</button></div><div class="lp">${eur(p.price * q)}</div></div>`).join('')
     : '<div class="empty">Dein Warenkorb ist leer.<br>Starte mit der Standard Edition für 5,00 €.</div>';
-  $('#sub').textContent = eur(t.sub); $('#ship').textContent = t.ship ? eur(t.ship) : (lines().some(({ p }) => p.merch) ? 'Gratis' : eur(0)); $('#tot').textContent = eur(t.tot);
+  $('#sub').textContent = eur(t.sub); $('#tot').textContent = eur(t.tot);
   $('#checkout').disabled = !t.n; $('#clear').style.display = t.n ? '' : 'none'; $('#checkout').style.opacity = t.n ? 1 : 0.4;
   save();
 }
@@ -428,12 +417,11 @@ $$('[data-modal]').forEach((a) => a.addEventListener('click', (e) => {
     : '<h2>Datenschutz</h2><p class="demo">Platzhalter. Eine echte Datenschutzerklärung ist vor dem Start Pflicht.</p><p>Diese Vorschau lädt keine Schriften oder Skripte von Dritten und speichert nur deinen Warenkorb lokal in deinem Browser.</p>');
 }));
 $('#checkout').addEventListener('click', () => {
-  const t = totals(); if (!t.n) return; const phys = lines().some(({ p }) => p.merch);
+  const t = totals(); if (!t.n) return;
   modal(`<h2>Zur Kasse</h2><p>${t.n} Artikel · Gesamt <b style="color:var(--ac)">${eur(t.tot)}</b></p>
     <div class="demo">Vorschau-Modus: Es wird keine echte Zahlung ausgelöst und kein Download geliefert.</div>
     <label class="opt"><input type="radio" name="pm" checked> PayPal</label><label class="opt"><input type="radio" name="pm"> Kreditkarte</label><label class="opt"><input type="radio" name="pm"> Paysafecard</label>
     <label class="opt" style="align-items:flex-start"><input type="checkbox" id="agb" style="margin-top:4px"><span style="font-size:.88rem;color:#b7c2cd">Ich stimme der sofortigen Bereitstellung der digitalen Inhalte zu und weiß, dass dadurch mein Widerrufsrecht erlischt. (Platzhaltertext, bitte rechtlich prüfen lassen.)</span></label>
-    ${phys ? '<p style="font-size:.85rem">Enthält Merchandise: Versand wird separat berechnet.</p>' : ''}
     <button class="btn pri" id="pay" style="width:100%;margin-top:10px">Bestellung simulieren</button>`);
   $('#pay').addEventListener('click', () => {
     if (!$('#agb').checked) { toast('Bitte der Bereitstellung zustimmen'); return; }
